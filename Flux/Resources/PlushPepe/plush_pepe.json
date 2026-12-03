@@ -1,0 +1,2145 @@
+{
+ "gift": "Plush Pepe",
+ "original": "pp_m_original",
+ "patternAtlas": {
+  "file": "pp_patterns_atlas",
+  "cell": 96,
+  "columns": 20
+ },
+ "models": [
+  {
+   "name": "Red Menace",
+   "file": "pp_m_red_menace",
+   "rarityPermille": 30
+  },
+  {
+   "name": "Polka Dots",
+   "file": "pp_m_polka_dots",
+   "rarityPermille": 30
+  },
+  {
+   "name": "Pumpkin",
+   "file": "pp_m_pumpkin",
+   "rarityPermille": 30
+  },
+  {
+   "name": "Stripes",
+   "file": "pp_m_stripes",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Ninja Mike",
+   "file": "pp_m_ninja_mike",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Yellow Hug",
+   "file": "pp_m_yellow_hug",
+   "rarityPermille": 30
+  },
+  {
+   "name": "Sketchy",
+   "file": "pp_m_sketchy",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Marble",
+   "file": "pp_m_marble",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Louis Vuittoad",
+   "file": "pp_m_louis_vuittoad",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Christmas",
+   "file": "pp_m_christmas",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Steel Frog",
+   "file": "pp_m_steel_frog",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Gucci Leap",
+   "file": "pp_m_gucci_leap",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Raphael",
+   "file": "pp_m_raphael",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Bavaria",
+   "file": "pp_m_bavaria",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Amalgam",
+   "file": "pp_m_amalgam",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Toading...",
+   "file": "pp_m_toading",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Hothead",
+   "file": "pp_m_hothead",
+   "rarityPermille": 30
+  },
+  {
+   "name": "Tropical",
+   "file": "pp_m_tropical",
+   "rarityPermille": 30
+  },
+  {
+   "name": "Leonardo",
+   "file": "pp_m_leonardo",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Eggplant",
+   "file": "pp_m_eggplant",
+   "rarityPermille": 30
+  },
+  {
+   "name": "Birmingham",
+   "file": "pp_m_birmingham",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Donatello",
+   "file": "pp_m_donatello",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Aqua Plush",
+   "file": "pp_m_aqua_plush",
+   "rarityPermille": 30
+  },
+  {
+   "name": "Red Pepple",
+   "file": "pp_m_red_pepple",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Puppy Pug",
+   "file": "pp_m_puppy_pug",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Pepemint",
+   "file": "pp_m_pepemint",
+   "rarityPermille": 30
+  },
+  {
+   "name": "Sunset",
+   "file": "pp_m_sunset",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Midas Pepe",
+   "file": "pp_m_midas_pepe",
+   "rarityPermille": 10
+  },
+  {
+   "name": "X-Ray",
+   "file": "pp_m_x_ray",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Frozen",
+   "file": "pp_m_frozen",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Princess",
+   "file": "pp_m_princess",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Barcelona",
+   "file": "pp_m_barcelona",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Yellow Purp",
+   "file": "pp_m_yellow_purp",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Santa Pepe",
+   "file": "pp_m_santa_pepe",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Emo Boi",
+   "file": "pp_m_emo_boi",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Cozy Galaxy",
+   "file": "pp_m_cozy_galaxy",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Gummy Frog",
+   "file": "pp_m_gummy_frog",
+   "rarityPermille": 30
+  },
+  {
+   "name": "Fifty Shades",
+   "file": "pp_m_fifty_shades",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Spectrum",
+   "file": "pp_m_spectrum",
+   "rarityPermille": 30
+  },
+  {
+   "name": "Cold Heart",
+   "file": "pp_m_cold_heart",
+   "rarityPermille": 30
+  },
+  {
+   "name": "Magnate",
+   "file": "pp_m_magnate",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Poison Dart",
+   "file": "pp_m_poison_dart",
+   "rarityPermille": 30
+  },
+  {
+   "name": "Emerald Plush",
+   "file": "pp_m_emerald_plush",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Pink Galaxy",
+   "file": "pp_m_pink_galaxy",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Milano",
+   "file": "pp_m_milano",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Pepe La Rana",
+   "file": "pp_m_pepe_la_rana",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Pink Latex",
+   "file": "pp_m_pink_latex",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Two Face",
+   "file": "pp_m_two_face",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Hue Jester",
+   "file": "pp_m_hue_jester",
+   "rarityPermille": 30
+  },
+  {
+   "name": "Kung Fu Pepe",
+   "file": "pp_m_kung_fu_pepe",
+   "rarityPermille": 20
+  }
+ ],
+ "backdrops": [
+  {
+   "name": "English Violet",
+   "center": "#b186bb",
+   "edge": "#875a91",
+   "pattern": "#54225f",
+   "text": "#e6c7ed",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Pacific Green",
+   "center": "#6fc793",
+   "edge": "#3b9c84",
+   "pattern": "#006149",
+   "text": "#c6fff0",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Chestnut",
+   "center": "#be6f54",
+   "edge": "#994838",
+   "pattern": "#601508",
+   "text": "#fec6b9",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Electric Indigo",
+   "center": "#a980f3",
+   "edge": "#5b62d8",
+   "pattern": "#3722ab",
+   "text": "#d8d8ff",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Pine Green",
+   "center": "#6ba97c",
+   "edge": "#3e7970",
+   "pattern": "#0b4833",
+   "text": "#d8f5e5",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Purple",
+   "center": "#ae6cae",
+   "edge": "#844784",
+   "pattern": "#470c47",
+   "text": "#f3cbf3",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Orange",
+   "center": "#d19a3a",
+   "edge": "#c06f47",
+   "pattern": "#9d3907",
+   "text": "#ffe1c3",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Indigo Dye",
+   "center": "#537991",
+   "edge": "#416479",
+   "pattern": "#031b29",
+   "text": "#c2dcee",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Electric Purple",
+   "center": "#ca70c6",
+   "edge": "#9662d4",
+   "pattern": "#620fb4",
+   "text": "#ebceff",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Pure Gold",
+   "center": "#ccab41",
+   "edge": "#987b32",
+   "pattern": "#703c00",
+   "text": "#ffe5ab",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Neon Blue",
+   "center": "#7596f9",
+   "edge": "#6862e4",
+   "pattern": "#2828bc",
+   "text": "#cfddff",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Rosewood",
+   "center": "#b77a77",
+   "edge": "#814c52",
+   "pattern": "#551c22",
+   "text": "#edcacd",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Battleship Grey",
+   "center": "#8c8c85",
+   "edge": "#6c6c66",
+   "pattern": "#2b2a20",
+   "text": "#cfcec4",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Pacific Cyan",
+   "center": "#5abea6",
+   "edge": "#3d95ba",
+   "pattern": "#02648d",
+   "text": "#b6efff",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Jade Green",
+   "center": "#55c49c",
+   "edge": "#3b9977",
+   "pattern": "#044931",
+   "text": "#befee7",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Fandango",
+   "center": "#e28ab6",
+   "edge": "#a4588b",
+   "pattern": "#8e054e",
+   "text": "#ffc7eb",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Lavender",
+   "center": "#b789e4",
+   "edge": "#8a5abc",
+   "pattern": "#5b10ab",
+   "text": "#e8d1ff",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Aquamarine",
+   "center": "#60b195",
+   "edge": "#46abb4",
+   "pattern": "#035f67",
+   "text": "#c7fdfe",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Shamrock Green",
+   "center": "#8ab163",
+   "edge": "#559345",
+   "pattern": "#126b00",
+   "text": "#d5fbc8",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Midnight Blue",
+   "center": "#5c6985",
+   "edge": "#354057",
+   "pattern": "#030a18",
+   "text": "#bfcce0",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Mint Green",
+   "center": "#7ecb82",
+   "edge": "#459e5a",
+   "pattern": "#026b22",
+   "text": "#bdffcc",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Desert Sand",
+   "center": "#b39f82",
+   "edge": "#7e735b",
+   "pattern": "#504429",
+   "text": "#f2e5cd",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Strawberry",
+   "center": "#dd8e6f",
+   "edge": "#b75a60",
+   "pattern": "#a90c0c",
+   "text": "#ffd3d3",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Cobalt Blue",
+   "center": "#6088cf",
+   "edge": "#5162b8",
+   "pattern": "#13247c",
+   "text": "#c2d3f5",
+   "rarityPermille": 15
+  },
+  {
+   "name": "French Blue",
+   "center": "#5c9bc4",
+   "edge": "#37739a",
+   "pattern": "#073b5c",
+   "text": "#c1e3f9",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Platinum",
+   "center": "#b2aea7",
+   "edge": "#88847e",
+   "pattern": "#3d382d",
+   "text": "#e9e7e2",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Steel Grey",
+   "center": "#97a2ac",
+   "edge": "#63727c",
+   "pattern": "#334552",
+   "text": "#dfe4e8",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Amber",
+   "center": "#dab345",
+   "edge": "#b1802a",
+   "pattern": "#7a3100",
+   "text": "#ffedc7",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Onyx Black",
+   "center": "#4d5254",
+   "edge": "#313638",
+   "pattern": "#000000",
+   "text": "#a9abad",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Satin Gold",
+   "center": "#bf9b47",
+   "edge": "#8d7739",
+   "pattern": "#5d3b00",
+   "text": "#fee4a9",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Caramel",
+   "center": "#d09932",
+   "edge": "#b77431",
+   "pattern": "#7d3600",
+   "text": "#ffd9b3",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Lemongrass",
+   "center": "#aeb85a",
+   "edge": "#559345",
+   "pattern": "#466a07",
+   "text": "#d8f2c2",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Grape",
+   "center": "#9d74c1",
+   "edge": "#794da0",
+   "pattern": "#3e0a6b",
+   "text": "#e0bdfe",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Sapphire",
+   "center": "#58a3c8",
+   "edge": "#5379c2",
+   "pattern": "#0d45b6",
+   "text": "#c1deff",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Sky Blue",
+   "center": "#58b4c8",
+   "edge": "#538bc2",
+   "pattern": "#07609b",
+   "text": "#cde8fd",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Cyberpunk",
+   "center": "#858ff3",
+   "edge": "#865fd3",
+   "pattern": "#4318a6",
+   "text": "#e0d9ff",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Coral Red",
+   "center": "#da896b",
+   "edge": "#c4654f",
+   "pattern": "#891200",
+   "text": "#ffd9d2",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Burgundy",
+   "center": "#a35e66",
+   "edge": "#6d414a",
+   "pattern": "#340307",
+   "text": "#e7bcc0",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Hunter Green",
+   "center": "#8fae78",
+   "edge": "#4b825b",
+   "pattern": "#1c491f",
+   "text": "#d8f5de",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Khaki Green",
+   "center": "#adb070",
+   "edge": "#6b7d54",
+   "pattern": "#39501b",
+   "text": "#d3e6bb",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Raspberry",
+   "center": "#e07b85",
+   "edge": "#b65980",
+   "pattern": "#890638",
+   "text": "#ffd6e6",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Emerald",
+   "center": "#78c585",
+   "edge": "#42a171",
+   "pattern": "#006532",
+   "text": "#b9f9d9",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Malachite",
+   "center": "#95b457",
+   "edge": "#3d9755",
+   "pattern": "#046b06",
+   "text": "#c2efbe",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Turquoise",
+   "center": "#5ec0b8",
+   "edge": "#3d928e",
+   "pattern": "#11534c",
+   "text": "#bdf8f2",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Silver Blue",
+   "center": "#80a4b8",
+   "edge": "#607c91",
+   "pattern": "#15374b",
+   "text": "#c9e4f4",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Roman Silver",
+   "center": "#a3a8b5",
+   "edge": "#7c808a",
+   "pattern": "#3f4550",
+   "text": "#dadfe2",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Moonstone",
+   "center": "#7eb1b4",
+   "edge": "#588390",
+   "pattern": "#164552",
+   "text": "#daf5fd",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Light Olive",
+   "center": "#c2af64",
+   "edge": "#887e45",
+   "pattern": "#594c04",
+   "text": "#f5ebbc",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Navy Blue",
+   "center": "#6c9edd",
+   "edge": "#5c6ec9",
+   "pattern": "#1239a2",
+   "text": "#d3e1ff",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Mystic Pearl",
+   "center": "#d08b6d",
+   "edge": "#b05770",
+   "pattern": "#9b0526",
+   "text": "#fedde0",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Carrot Juice",
+   "center": "#db9867",
+   "edge": "#c76f4f",
+   "pattern": "#8e2100",
+   "text": "#ffd7ca",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Cappuccino",
+   "center": "#b1907e",
+   "edge": "#7c6356",
+   "pattern": "#4a3226",
+   "text": "#ebd4c8",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Dark Lilac",
+   "center": "#b17da5",
+   "edge": "#8c577a",
+   "pattern": "#652852",
+   "text": "#f0c4e2",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Azure Blue",
+   "center": "#5db1cb",
+   "edge": "#448bab",
+   "pattern": "#025074",
+   "text": "#b5ecff",
+   "rarityPermille": 10
+  },
+  {
+   "name": "Persimmon",
+   "center": "#e7a75a",
+   "edge": "#c5675f",
+   "pattern": "#ad0e00",
+   "text": "#ffe4d7",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Chocolate",
+   "center": "#a46e58",
+   "edge": "#74443b",
+   "pattern": "#3e0a02",
+   "text": "#e4b6ac",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Pistachio",
+   "center": "#97b07c",
+   "edge": "#5c814c",
+   "pattern": "#28471b",
+   "text": "#d9f2c9",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Ivory White",
+   "center": "#bab6b1",
+   "edge": "#a19d97",
+   "pattern": "#665f52",
+   "text": "#f5f4f2",
+   "rarityPermille": 15
+  },
+  {
+   "name": "Black",
+   "center": "#363738",
+   "edge": "#0e0f0f",
+   "pattern": "#6c6868",
+   "text": "#8c8f91",
+   "rarityPermille": 20
+  },
+  {
+   "name": "Copper",
+   "center": "#d08656",
+   "edge": "#9d6531",
+   "pattern": "#602901",
+   "text": "#f4d8be",
+   "rarityPermille": 20
+  }
+ ],
+ "patterns": [
+  {
+   "name": "Lion Head",
+   "index": 0,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Chest",
+   "index": 1,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Mask",
+   "index": 2,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Acorn",
+   "index": 3,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Toilet Paper",
+   "index": 4,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Baphomet",
+   "index": 5,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Scarab",
+   "index": 6,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Gear",
+   "index": 7,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Napkins",
+   "index": 8,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Sprout",
+   "index": 9,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Tie",
+   "index": 10,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Cicada",
+   "index": 11,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Okami Wolf",
+   "index": 12,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Double Bed",
+   "index": 13,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Pear",
+   "index": 14,
+   "rarityPermille": 3
+  },
+  {
+   "name": "High Heels",
+   "index": 15,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Grape",
+   "index": 16,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Fish",
+   "index": 17,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Shell",
+   "index": 18,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Sea Jelly",
+   "index": 19,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Gem",
+   "index": 20,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Piggy Bank",
+   "index": 21,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Genie Lamp",
+   "index": 22,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Rook",
+   "index": 23,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Diamonds",
+   "index": 24,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Royal Crown",
+   "index": 25,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Turkey",
+   "index": 26,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Gingerbread",
+   "index": 27,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Maple",
+   "index": 28,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Beetle",
+   "index": 29,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Sakura",
+   "index": 30,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Eikthyrnir",
+   "index": 31,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Bunny Ears",
+   "index": 32,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Light Bulb",
+   "index": 33,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Kite",
+   "index": 34,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Sparks",
+   "index": 35,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Flower",
+   "index": 36,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Love Dove",
+   "index": 37,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Planet",
+   "index": 38,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Oak Leaf",
+   "index": 39,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Inguz Rune",
+   "index": 40,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Dice",
+   "index": 41,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Bow Tie",
+   "index": 42,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Potion",
+   "index": 43,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Like",
+   "index": 44,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Coin Purse",
+   "index": 45,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Spirit Impala",
+   "index": 46,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Heart",
+   "index": 47,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Pomegranate",
+   "index": 48,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Avocado",
+   "index": 49,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Top Hat",
+   "index": 50,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Ink Pen",
+   "index": 51,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Bubbles",
+   "index": 52,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Lovely Rain",
+   "index": 53,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Dragonfly",
+   "index": 54,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Venetian Mask",
+   "index": 55,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Moon Eagle",
+   "index": 56,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Cash",
+   "index": 57,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Coin",
+   "index": 58,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Police Badge",
+   "index": 59,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Wreath",
+   "index": 60,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Handset",
+   "index": 61,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Hamburger",
+   "index": 62,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Bell Pepper",
+   "index": 63,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Sweets Box",
+   "index": 64,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Ghost",
+   "index": 65,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Passion Latte",
+   "index": 66,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Fleur-de-lis",
+   "index": 67,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Tree of Life",
+   "index": 68,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Sun Lion",
+   "index": 69,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Unicorn Head",
+   "index": 70,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Cupid’s Arrow",
+   "index": 71,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Flashlight",
+   "index": 72,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Pyramid",
+   "index": 73,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Lips",
+   "index": 74,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Burger",
+   "index": 75,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Spanner",
+   "index": 76,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Ouroboros",
+   "index": 77,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Cunning Fox",
+   "index": 78,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Cactus",
+   "index": 79,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Pencil",
+   "index": 80,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Knight",
+   "index": 81,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Bastet",
+   "index": 82,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Nordic Wolf",
+   "index": 83,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Totem Bear",
+   "index": 84,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Cupid",
+   "index": 85,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Bull of Heaven",
+   "index": 86,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Flamingo",
+   "index": 87,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Star",
+   "index": 88,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Cherry",
+   "index": 89,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Lovely Kiss",
+   "index": 90,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Mushroom",
+   "index": 91,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Calm Wolf",
+   "index": 92,
+   "rarityPermille": 4
+  },
+  {
+   "name": "White Deer",
+   "index": 93,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Cheese",
+   "index": 94,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Unicorn",
+   "index": 95,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Yogi Shaman",
+   "index": 96,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Kitsune",
+   "index": 97,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Grenade",
+   "index": 98,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Toy Bucket",
+   "index": 99,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Fish Skeleton",
+   "index": 100,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Conch",
+   "index": 101,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Lemon",
+   "index": 102,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Bug",
+   "index": 103,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Paw",
+   "index": 104,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Spider Web",
+   "index": 105,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Octopus",
+   "index": 106,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Sauron",
+   "index": 107,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Shooting Star",
+   "index": 108,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Fire",
+   "index": 109,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Bottle",
+   "index": 110,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Loveberry",
+   "index": 111,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Love Letter",
+   "index": 112,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Fluffy Wolf",
+   "index": 113,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Arabian Horse",
+   "index": 114,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Tooth",
+   "index": 115,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Crusader",
+   "index": 116,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Lovely Rose",
+   "index": 117,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Broken Heart",
+   "index": 118,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Amour Scoops",
+   "index": 119,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Koala",
+   "index": 120,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Lily",
+   "index": 121,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Pizza Slice",
+   "index": 122,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Bandage",
+   "index": 123,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Star Crown",
+   "index": 124,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Vortex",
+   "index": 125,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Doberman",
+   "index": 126,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Book",
+   "index": 127,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Musical Note",
+   "index": 128,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Blossom",
+   "index": 129,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Dessert",
+   "index": 130,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Watermelon",
+   "index": 131,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Moon Cross",
+   "index": 132,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Celtic Cross",
+   "index": 133,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Flirty Message",
+   "index": 134,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Alarm",
+   "index": 135,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Jellyfish",
+   "index": 136,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Sun Mountain",
+   "index": 137,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Carrot",
+   "index": 138,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Heart Shades",
+   "index": 139,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Pineapple",
+   "index": 140,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Cat Mask",
+   "index": 141,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Golden Scarab",
+   "index": 142,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Tribal Shield",
+   "index": 143,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Heart Balloon",
+   "index": 144,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Bishop",
+   "index": 145,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Mayan Moth",
+   "index": 146,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Celtic Wolf",
+   "index": 147,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Sunflower",
+   "index": 148,
+   "rarityPermille": 2
+  },
+  {
+   "name": "UFO",
+   "index": 149,
+   "rarityPermille": 3
+  },
+  {
+   "name": "The Eye",
+   "index": 150,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Seahorse",
+   "index": 151,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Love Lock",
+   "index": 152,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Scorpion",
+   "index": 153,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Sword",
+   "index": 154,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Lion King",
+   "index": 155,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Pearl",
+   "index": 156,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Sumerian Bird",
+   "index": 157,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Gold",
+   "index": 158,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Kitty Cat",
+   "index": 159,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Garden Pot",
+   "index": 160,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Bone",
+   "index": 161,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Turtle",
+   "index": 162,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Ladybug",
+   "index": 163,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Coffee Bean",
+   "index": 164,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Jumbo Pencil",
+   "index": 165,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Lovely Bra",
+   "index": 166,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Spades",
+   "index": 167,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Sun",
+   "index": 168,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Money Bag",
+   "index": 169,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Owl",
+   "index": 170,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Drug",
+   "index": 171,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Water Drops",
+   "index": 172,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Moose Head",
+   "index": 173,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Key",
+   "index": 174,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Wasp",
+   "index": 175,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Romantic Cake",
+   "index": 176,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Pegasus",
+   "index": 177,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Shiny Heart",
+   "index": 178,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Coconut",
+   "index": 179,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Chili",
+   "index": 180,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Smartphone",
+   "index": 181,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Cocktail",
+   "index": 182,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Carambola",
+   "index": 183,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Padlock",
+   "index": 184,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Chili Pepper",
+   "index": 185,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Moon",
+   "index": 186,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Rain Drop",
+   "index": 187,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Oxen of Fire",
+   "index": 188,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Dolphin",
+   "index": 189,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Crystal Ball",
+   "index": 190,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Rhino Warrior",
+   "index": 191,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Trophy",
+   "index": 192,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Manta Ray",
+   "index": 193,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Cobra",
+   "index": 194,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Firebird",
+   "index": 195,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Birthday Cake",
+   "index": 196,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Clubs",
+   "index": 197,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Guitar",
+   "index": 198,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Coat of Arms",
+   "index": 199,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Glasses",
+   "index": 200,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Gamepad",
+   "index": 201,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Candle",
+   "index": 202,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Stilettos",
+   "index": 203,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Fenrir",
+   "index": 204,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Hedgehog",
+   "index": 205,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Diamond",
+   "index": 206,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Sea Horse",
+   "index": 207,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Lovely Key",
+   "index": 208,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Hand of God",
+   "index": 209,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Bee",
+   "index": 210,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Eggplant",
+   "index": 211,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Phoenix",
+   "index": 212,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Heartbeat",
+   "index": 213,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Boat",
+   "index": 214,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Flower Cross",
+   "index": 215,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Magic Wand",
+   "index": 216,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Pawn",
+   "index": 217,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Car",
+   "index": 218,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Anchor",
+   "index": 219,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Lovebirds",
+   "index": 220,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Ring",
+   "index": 221,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Rabbit",
+   "index": 222,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Mountain Goat",
+   "index": 223,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Plume",
+   "index": 224,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Shark Knife",
+   "index": 225,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Champagne",
+   "index": 226,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Strawberry",
+   "index": 227,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Croissant",
+   "index": 228,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Rocket",
+   "index": 229,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Mannaz Rune",
+   "index": 230,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Palette",
+   "index": 231,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Lingerie",
+   "index": 232,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Plum",
+   "index": 233,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Apple",
+   "index": 234,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Ram of Amun",
+   "index": 235,
+   "rarityPermille": 2
+  },
+  {
+   "name": "PC Mouse",
+   "index": 236,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Bunny",
+   "index": 237,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Flying Heart",
+   "index": 238,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Red Deer",
+   "index": 239,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Fehu Rune",
+   "index": 240,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Bubble Tea",
+   "index": 241,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Patched Heart",
+   "index": 242,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Hermit Shell",
+   "index": 243,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Melon",
+   "index": 244,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Flower Tulip",
+   "index": 245,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Toilet",
+   "index": 246,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Ice Pop",
+   "index": 247,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Clover",
+   "index": 248,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Cursor",
+   "index": 249,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Gift Box",
+   "index": 250,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Eagle",
+   "index": 251,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Flipper",
+   "index": 252,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Candy",
+   "index": 253,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Lemon Slice",
+   "index": 254,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Chocolate",
+   "index": 255,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Lightning",
+   "index": 256,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Inca Sun",
+   "index": 257,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Mountain Lion",
+   "index": 258,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Illuminati",
+   "index": 259,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Skull",
+   "index": 260,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Aubergine",
+   "index": 261,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Twin Peaks",
+   "index": 262,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Narcissus",
+   "index": 263,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Cute Bear",
+   "index": 264,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Butterfly",
+   "index": 265,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Tulip",
+   "index": 266,
+   "rarityPermille": 2
+  },
+  {
+   "name": "Loving Heart",
+   "index": 267,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Cupcake",
+   "index": 268,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Wolf Rage",
+   "index": 269,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Mafdet",
+   "index": 270,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Cap",
+   "index": 271,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Scissors",
+   "index": 272,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Feather",
+   "index": 273,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Blood Drop",
+   "index": 274,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Alkonost",
+   "index": 275,
+   "rarityPermille": 4
+  },
+  {
+   "name": "Shield",
+   "index": 276,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Thief",
+   "index": 277,
+   "rarityPermille": 5
+  },
+  {
+   "name": "Brain",
+   "index": 278,
+   "rarityPermille": 3
+  },
+  {
+   "name": "Crown",
+   "index": 279,
+   "rarityPermille": 4
+  }
+ ]
+}
