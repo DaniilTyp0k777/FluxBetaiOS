@@ -10,9 +10,11 @@ struct GiftDefinition: Identifiable, Hashable {
     let imageName: String?
     let variants: [String]
     let tint: UInt32
+    /// Upgrades into a Telegram-style unique gift (model + backdrop + pattern).
+    var nft: Bool = false
 
     var isLimited: Bool { limit != nil }
-    var isUpgradable: Bool { !variants.isEmpty }
+    var isUpgradable: Bool { nft || !variants.isEmpty }
 }
 
 enum GiftCatalog {
@@ -33,9 +35,8 @@ enum GiftCatalog {
               variants: ["gift_limited_redo_astronaut", "gift_limited_redo_bee", "gift_limited_redo_devil",
                          "gift_limited_redo_gold", "gift_limited_redo_greece", "gift_limited_redo_hacker",
                          "gift_limited_redo_home", "gift_limited_redo_hourse", "gift_limited_redo_mumi"], tint: 0x7C3AED),
-        .init(id: "gift_limited_pepe", title: "Pepe", price: 5000, limit: 100, symbol: nil, imageName: "gift_limited_pepe",
-              variants: ["gift_limited_pepe_ghost", "gift_limited_pepe_golden", "gift_limited_pepe_ninja",
-                         "gift_limited_pepe_pumpkin"], tint: 0x16A34A),
+        .init(id: "gift_limited_pepe", title: "Plush Pepe", price: 5000, limit: 100, symbol: nil, imageName: nil,
+              variants: [], tint: 0x16A34A, nft: true),
     ]
 
     static func find(_ id: String?) -> GiftDefinition? {

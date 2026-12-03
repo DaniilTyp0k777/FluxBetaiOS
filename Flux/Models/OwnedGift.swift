@@ -14,6 +14,13 @@ final class OwnedGift {
     var variant: String?
     var isPinned: Bool
     var createdAt: Date
+    // Unique (upgraded) gift: names from plush_pepe.json, number like #1234, owner at upgrade time.
+    var nftModel: String? = nil
+    var nftBackdrop: String? = nil
+    var nftPattern: String? = nil
+    var nftNumber: Int? = nil
+    var nftOwnerName: String? = nil
+    var upgradedAt: Date? = nil
 
     init(catalogID: String, ownerID: UUID, senderID: UUID?, senderName: String, note: String, serial: Int) {
         self.id = UUID()

@@ -54,14 +54,46 @@ struct GiftService {
         return owned
     }
 
-    func upgrade(_ owned: OwnedGift, payer: Account) throws {
-        guard let def = GiftCatalog.find(owned.catalogID), def.isUpgradable, owned.variant == nil else {
-            throw GiftError.notUpgradable
+    /// Returns the rolled look for unique (NFT) gifts, nil for variant gifts. Saved before the animation starts.
+    @discardableResult
+    func upgrade(_ owned: OwnedGift, payer: Account) throws -> NFTLook? {
+        guard let def = GiftCatalog.find(owned.catalogID), def.isUpgradable else { throw GiftError.notUpgradable }
+        if def.nft {
+            guard owned.nftModel == nil else { throw GiftError.notUpgradable }
+        } else {
+            guard owned.variant == nil else { throw GiftError.notUpgradable }
         }
         guard payer.stars >= GiftCatalog.upgradePrice else { throw GiftError.notEnoughStars }
+
+        if def.nft {
+            guard let look = PlushPepe.shared.roll() else { throw GiftError.notUpgradable }
+            payer.stars -= GiftCatalog.upgradePrice
+            owned.nftModel = look.model.name
+            owned.nftBackdrop = look.backdrop.name
+            owned.nftPattern = look.pattern.name
+            owned.nftNumber = allocateNumber(catalogID: owned.catalogID)
+            owned.nftOwnerName = payer.name
+            owned.upgradedAt = Date()
+            try? context.save()
+            return look
+        }
         payer.stars -= GiftCatalog.upgradePrice
         owned.variant = def.variants.randomElement()
         try? context.save()
+        return nil
+    }
+
+    /// Random unique number per collection on this device, shown as #1234.
+    private func allocateNumber(catalogID: String) -> Int {
+        let all = (try? context.fetch(FetchDescriptor<OwnedGift>())) ?? []
+        let used = Set(all.filter { $0.catalogID == catalogID }.compactMap { $0.nftNumber })
+        var number = Int.random(in: 1...9999)
+        var attempts = 0
+        while used.contains(number) && attempts < 20000 {
+            number = Int.random(in: 1...9999)
+            attempts += 1
+        }
+        return number
     }
 
     func togglePin(_ owned: OwnedGift) {

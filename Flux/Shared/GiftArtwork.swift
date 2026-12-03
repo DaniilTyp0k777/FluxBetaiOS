@@ -5,10 +5,17 @@ import UIKit
 struct GiftArtwork: View {
     let gift: GiftDefinition
     var variant: String? = nil
+    var nft: NFTLook? = nil
     var size: CGFloat = 64
 
     var body: some View {
-        if let name = variant ?? gift.imageName, let img = UIImage(named: name) {
+        if gift.nft {
+            let catalog = PlushPepe.shared
+            NFTGiftArtwork(modelFile: nft?.model.file ?? catalog.originalFile,
+                           backdrop: nft?.backdrop ?? catalog.defaultBackdrop,
+                           pattern: nft?.pattern ?? catalog.defaultPattern,
+                           size: size, animated: size >= 90)
+        } else if let name = variant ?? gift.imageName, let img = UIImage(named: name) {
             Image(uiImage: img)
                 .resizable()
                 .scaledToFit()
@@ -37,7 +44,7 @@ struct PinnedGiftOrbit: View {
             ForEach(Array(gifts.prefix(6).enumerated()), id: \.element.id) { index, owned in
                 if let def = GiftCatalog.find(owned.catalogID) {
                     let angle = Angle.degrees(Double(index) / Double(max(gifts.prefix(6).count, 1)) * 360 - 90)
-                    GiftArtwork(gift: def, variant: owned.variant, size: 30)
+                    GiftArtwork(gift: def, variant: owned.variant, nft: owned.nftLook, size: 30)
                         .offset(x: cos(angle.radians) * radius, y: sin(angle.radians) * radius)
                         .offset(y: floating ? -4 : 4)
                         .animation(
