@@ -1,0 +1,74 @@
+name: Build unsigned IPA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (no signing)
+        run: |
+          set +e
+          xcodebuild \
+            -project Flux.xcodeproj \
+            -target Flux \
+            -configuration Release \
+            -sdk iphoneos \
+            SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build > build.log 2>&1
+          status=$?
+          set -e
+          if [ $status -ne 0 ]; then
+            # Surface compiler errors as annotations so they are readable without opening the raw log.
+            grep -E "(error|fatal error):" build.log | sed -E "s#^$PWD/##" | sort -u | head -80 > errors.txt || true
+            split -l 8 errors.txt chunk_ || true
+            for f in chunk_*; do
+              [ -f "$f" ] || continue
+              msg=$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' "$f")
+              echo "::error title=xcodebuild::$msg"
+            done
+            tail -n 120 build.log
+            exit $status
+          fi
+          tail -n 20 build.log
+
+      - name: Package .ipa
+        run: |
+          APP=$(find build -type d -name "Flux.app" -path "*Release-iphoneos*" | head -n 1)
+          echo "App: $APP"
+          rm -rf Payload && mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry Flux-unsigned.ipa Payload
+          ls -la Flux-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Flux-unsigned-ipa
+          path: Flux-unsigned.ipa
+          retention-days: 30
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
