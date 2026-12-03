@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flux - Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="is-settings-panel-open">
+    <div class="settings-page">
+        <div class="settings-layout">
+            <aside class="settings-sidebar">
+                <div class="settings-topbar">
+                    <button class="settings-icon-btn" onclick="goBack()" aria-label="Back">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <div class="settings-topbar-spacer"></div>
+                    <button class="settings-icon-btn" onclick="logout()" aria-label="Logout">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M10 16L14 12L10 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M14 12H3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M14 4H19C20.1046 4 21 4.89543 21 6V18C21 19.1046 20.1046 20 19 20H14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="settings-profile">
+                    <div class="settings-profile-avatar" id="settings-avatar">?</div>
+                    <div class="settings-profile-meta">
+                        <div class="settings-profile-name" id="settings-name">-</div>
+                        <div class="settings-profile-sub" id="settings-subtitle">-</div>
+                    </div>
+                </div>
+
+                <nav class="settings-menu" id="settings-menu">
+                    <button class="settings-menu-item" type="button" data-section="fluxplus">
+                        <span class="settings-menu-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="settings-menu-text">FluxPlus+</span>
+                    </button>
+
+                    <button class="settings-menu-item is-active" type="button" data-section="my_profile">
+                        <span class="settings-menu-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M20 21V19C20 16.7909 18.2091 15 16 15H8C5.79086 15 4 16.7909 4 19V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M12 11C14.2091 11 16 9.20914 16 7C16 4.79086 14.2091 3 12 3C9.79086 3 8 4.79086 8 7C8 9.20914 9.79086 11 12 11Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="settings-menu-text">Мой профиль</span>
+                    </button>
+
+                    <button class="settings-menu-item" type="button" data-section="edit">
+                        <span class="settings-menu-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 20H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M16.5 3.5C17.3284 2.67157 18.6716 2.67157 19.5 3.5C20.3284 4.32843 20.3284 5.67157 19.5 6.5L7 19L3 20L4 16L16.5 3.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="settings-menu-text">Изменить профиль</span>
+                    </button>
+
+                    <button class="settings-menu-item" type="button" data-section="appearance">
+                        <span class="settings-menu-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 3V5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M12 19V21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M4.22 4.22L5.64 5.64" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M18.36 18.36L19.78 19.78" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M3 12H5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M19 12H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M4.22 19.78L5.64 18.36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M18.36 5.64L19.78 4.22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M12 17C14.7614 17 17 14.7614 17 12C17 9.23858 14.7614 7 12 7C9.23858 7 7 9.23858 7 12C7 14.7614 9.23858 17 12 17Z" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+                        </span>
+                        <span class="settings-menu-text">Оформление</span>
+                    </button>
+
+                    <button class="settings-menu-item" type="button" data-section="privacy">
+                        <span class="settings-menu-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 22S20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="settings-menu-text">Конфиденциальность</span>
+                    </button>
+
+                    <button class="settings-menu-item" type="button" data-section="notifications">
+                        <span class="settings-menu-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M18 8A6 6 0 0 0 6 8C6 15 3 17 3 17H21S18 15 18 8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M13.73 21A2 2 0 0 1 10.27 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="settings-menu-text">Уведомления и звуки</span>
+                    </button>
+
+                    <button class="settings-menu-item" type="button" data-section="storage">
+                        <span class="settings-menu-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 6C4 4.89543 4.89543 4 6 4H18C19.1046 4 20 4.89543 20 6V18C20 19.1046 19.1046 20 18 20H6C4.89543 20 4 19.1046 4 18V6Z" stroke="currentColor" stroke-width="2"/>
+                                <path d="M8 8H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M8 12H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M8 16H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                        <span class="settings-menu-text">Данные и память</span>
+                    </button>
+
+                    <button class="settings-menu-item" type="button" data-section="power">
+                        <span class="settings-menu-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M11 21H7A2 2 0 0 1 5 19V7A2 2 0 0 1 7 5H17A2 2 0 0 1 19 7V11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M15 21L19 17H15V13L11 17H15V21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="settings-menu-text">Энергосбережение</span>
+                    </button>
+
+                    <button class="settings-menu-item" type="button" data-section="folders">
+                        <span class="settings-menu-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M3 7C3 5.89543 3.89543 5 5 5H9L11 7H19C20.1046 7 21 7.89543 21 9V17C21 18.1046 20.1046 19 19 19H5C3.89543 19 3 18.1046 3 17V7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="settings-menu-text">Папки с чатами</span>
+                    </button>
+
+                    <button class="settings-menu-item" type="button" data-section="devices">
+                        <span class="settings-menu-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M7 4H17C18.1046 4 19 4.89543 19 6V18C19 19.1046 18.1046 20 17 20H7C5.89543 20 5 19.1046 5 18V6C5 4.89543 5.89543 4 7 4Z" stroke="currentColor" stroke-width="2"/>
+                                <path d="M12 17H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                        <span class="settings-menu-text">Устройства</span>
+                    </button>
+
+                    <button class="settings-menu-item" type="button" data-section="language">
+                        <span class="settings-menu-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 20H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M12 4H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M4 9H9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M4 15H9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M7 4V20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                        <span class="settings-menu-text">Язык</span>
+                    </button>
+
+                    <button class="settings-menu-item" type="button" data-section="advanced">
+                        <span class="settings-menu-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 15.5C13.933 15.5 15.5 13.933 15.5 12C15.5 10.067 13.933 8.5 12 8.5C10.067 8.5 8.5 10.067 8.5 12C8.5 13.933 10.067 15.5 12 15.5Z" stroke="currentColor" stroke-width="2"/>
+                                <path d="M19.4 15A7.98 7.98 0 0 0 19.9 13L22 12L19.9 11A7.98 7.98 0 0 0 19.4 9L20.9 7.3L19.2 5.6L17.5 7.1A7.98 7.98 0 0 0 15.5 6.6L14.5 4.5H9.5L8.5 6.6A7.98 7.98 0 0 0 6.5 7.1L4.8 5.6L3.1 7.3L4.6 9A7.98 7.98 0 0 0 4.1 11L2 12L4.1 13A7.98 7.98 0 0 0 4.6 15L3.1 16.7L4.8 18.4L6.5 16.9A7.98 7.98 0 0 0 8.5 17.4L9.5 19.5H14.5L15.5 17.4A7.98 7.98 0 0 0 17.5 16.9L19.2 18.4L20.9 16.7L19.4 15Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="settings-menu-text">Продвинутые настройки</span>
+                    </button>
+
+                    <button class="settings-menu-item" type="button" data-section="stars">
+                        <span class="settings-menu-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="settings-menu-text">Мои звёзды</span>
+                        <span class="settings-menu-right" id="stars-balance-menu">0</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <main class="settings-panel">
+                <div class="settings-panel-header">
+                    <button class="settings-icon-btn settings-panel-back-btn" onclick="settingsBack()" aria-label="Back">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <div class="settings-panel-title" id="settings-panel-title">Мой профиль</div>
+                </div>
+                <div class="settings-panel-body" id="settings-panel-body">
+                    <div class="settings-panel-placeholder">Загрузка профиля...</div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        window.API_BASE = localStorage.getItem('tg_api_base') || '';
+    </script>
+    <script src="ui.js"></script>
+    <script src="settings.js"></script>
+</body>
+</html>

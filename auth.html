@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flux Web - Sign In</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-box">
+            <div class="logo">
+                <svg class="flux-logo" width="40" height="40" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="fxg" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#38BDF8"/>
+                            <stop offset="0.55" stop-color="#7C3AED"/>
+                            <stop offset="1" stop-color="#F97316"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M32 6l8.2 16.6 18.3 2.7-13.3 13 3.1 18.2L32 48.4 15.7 56.5l3.1-18.2L5.5 25.3l18.3-2.7L32 6z" fill="url(#fxg)"/>
+                </svg>
+                <h1 data-i18n="brand">Flux</h1>
+            </div>
+
+            <div class="form-container" id="signin-form">
+                <h2 data-i18n="sign_in_title">Sign in to Flux</h2>
+                <p data-i18n="sign_in_hint">Please enter your email.</p>
+                <div class="form-group">
+                    <label for="email" data-i18n="email_label">Email</label>
+                    <input type="email" id="email" data-i18n-placeholder="email_placeholder" placeholder="Email" autocomplete="email" required>
+                </div>
+                <button type="button" class="btn-primary" data-i18n="next" onclick="sendCode()">Next</button>
+                <p class="switch-form">
+                    <span data-i18n="dont_have_account">Don't have an account?</span>
+                    <a href="#" data-i18n="sign_up" onclick="showSignUp()">Sign up</a>
+                </p>
+            </div>
+
+            <div class="form-container" id="signup-form" style="display: none;">
+                <h2 data-i18n="create_account_title">Create your account</h2>
+                <p data-i18n="create_account_hint">Please enter your details to sign up.</p>
+                <div class="form-group">
+                    <label for="signup-name" data-i18n="full_name_label">Full Name</label>
+                    <input type="text" id="signup-name" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label for="signup-email" data-i18n="email_label">Email</label>
+                    <input type="email" id="signup-email" data-i18n-placeholder="email_placeholder" placeholder="Email" autocomplete="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="signup-username" data-i18n="username_label">Username</label>
+                    <input type="text" id="signup-username" placeholder="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="signup-password" data-i18n="password_label">Password</label>
+                    <input type="password" id="signup-password" data-i18n-placeholder="create_password_placeholder" placeholder="Create a password" required>
+                </div>
+                <button type="button" class="btn-primary" data-i18n="sign_up" onclick="signUp()">Sign Up</button>
+                <p class="switch-form">
+                    <span data-i18n="already_have_account">Already have an account?</span>
+                    <a href="#" data-i18n="sign_in" onclick="showSignIn()">Sign in</a>
+                </p>
+            </div>
+
+            <div class="form-container" id="verification-form" style="display: none;">
+                <h2 data-i18n="verification_title">Verification</h2>
+                <p data-i18n="verification_hint">We've sent a code to your email. Please enter it below.</p>
+                <div class="test-code" id="test-code" style="display: none;"></div>
+                <div class="verification-code">
+                    <input type="text" maxlength="1" pattern="\d" class="code-input">
+                    <input type="text" maxlength="1" pattern="\d" class="code-input">
+                    <input type="text" maxlength="1" pattern="\d" class="code-input">
+                    <input type="text" maxlength="1" pattern="\d" class="code-input">
+                    <input type="text" maxlength="1" pattern="\d" class="code-input">
+                </div>
+                <p class="resend-code">
+                    <span data-i18n="didnt_receive_code">Didn't receive the code?</span>
+                    <a href="#" data-i18n="resend_code" onclick="resendCode()">Resend code</a>
+                </p>
+                <button type="button" class="btn-primary" data-i18n="verify" onclick="verifyCode()">Verify</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.API_BASE = localStorage.getItem('tg_api_base') || '';
+    </script>
+    <script src="ui.js"></script>
+    <script src="auth.js"></script>
+</body>
+</html>

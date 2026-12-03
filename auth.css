@@ -1,0 +1,258 @@
+/* Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Roboto', sans-serif;
+}
+
+body {
+    background-color: #0088cc;
+    color: #fff;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #0088cc 0%, #00bcd4 100%);
+}
+
+ .fx-toast-root {
+     position: fixed;
+     left: 50%;
+     bottom: 18px;
+     transform: translateX(-50%);
+     display: grid;
+     gap: 8px;
+     z-index: 9999;
+     pointer-events: none;
+ }
+
+ .fx-toast {
+     pointer-events: auto;
+     max-width: min(560px, calc(100vw - 24px));
+     padding: 12px 14px;
+     border-radius: 14px;
+     background: rgba(15, 23, 42, 0.92);
+     color: #fff;
+     border: 1px solid rgba(148, 163, 184, 0.22);
+     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+     font-size: 14px;
+     line-height: 1.25;
+     text-align: center;
+     backdrop-filter: blur(10px);
+     animation: fx-toast-in 0.16s ease-out;
+ }
+
+ .fx-toast.fx-toast-success {
+     border-color: rgba(34, 197, 94, 0.45);
+ }
+
+ .fx-toast.fx-toast-error {
+     border-color: rgba(239, 68, 68, 0.5);
+ }
+
+ .fx-toast.is-leaving {
+     opacity: 0;
+     transform: translateY(6px);
+     transition: opacity 0.18s ease, transform 0.18s ease;
+ }
+
+ @keyframes fx-toast-in {
+     from {
+         opacity: 0;
+         transform: translateY(8px);
+     }
+     to {
+         opacity: 1;
+         transform: translateY(0);
+     }
+ }
+
+/* Auth Container */
+.auth-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+}
+
+.auth-box {
+    background-color: #fff;
+    border-radius: 12px;
+    padding: 40px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+/* Logo */
+.logo {
+    margin-bottom: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo h1 {
+    color: #0088cc;
+    font-size: 24px;
+    font-weight: 500;
+}
+
+/* Forms */
+.form-container {
+    text-align: left;
+}
+
+.form-container h2 {
+    color: #333;
+    margin-bottom: 10px;
+    font-size: 22px;
+}
+
+.form-container p {
+    color: #666;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+
+/* Form Groups */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #555;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Input Fields */
+input[type="text"],
+input[type="tel"],
+input[type="password"],
+select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color 0.3s;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: #0088cc;
+    box-shadow: 0 0 0 2px rgba(0, 136, 204, 0.2);
+}
+
+/* Input with Flag */
+.input-with-flag {
+    display: flex;
+    gap: 10px;
+}
+
+.input-with-flag select {
+    width: 100px;
+    flex-shrink: 0;
+}
+
+/* Buttons */
+.btn-primary {
+    width: 100%;
+    padding: 12px;
+    background-color: #0088cc;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-top: 10px;
+}
+
+.btn-primary:hover {
+    background-color: #0077b3;
+}
+
+/* Switch Form Links */
+.switch-form {
+    margin-top: 20px;
+    text-align: center;
+    color: #666;
+    font-size: 14px;
+}
+
+.switch-form a {
+    color: #0088cc;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.switch-form a:hover {
+    text-decoration: underline;
+}
+
+/* Verification Code */
+.verification-code {
+    display: flex;
+    justify-content: space-between;
+    margin: 30px 0;
+    gap: 10px;
+}
+
+.code-input {
+    width: 50px;
+    height: 60px;
+    text-align: center;
+    font-size: 24px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    transition: all 0.3s;
+}
+
+.code-input:focus {
+    border-color: #0088cc;
+    box-shadow: 0 0 5px rgba(0, 136, 204, 0.5);
+}
+
+/* Resend Code */
+.resend-code {
+    margin: 15px 0;
+    color: #666;
+    font-size: 14px;
+}
+
+.resend-code a {
+    color: #0088cc;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.resend-code a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+    .auth-box {
+        padding: 30px 20px;
+    }
+    
+    .verification-code {
+        gap: 5px;
+    }
+    
+    .code-input {
+        width: 40px;
+        height: 50px;
+        font-size: 20px;
+    }
+    
+    .input-with-flag select {
+        width: 80px;
+    }
+}
