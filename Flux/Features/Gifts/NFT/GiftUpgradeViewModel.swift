@@ -127,16 +127,15 @@ final class GiftUpgradeViewModel {
             let next = last ? result.pattern
                 : catalog.randomPattern(excluding: [pattern.name, result.pattern.name])
             withAnimation(last ? Self.landing : Self.fade(dt)) { pattern = next }
-            if last {
-                // Fireworks start the moment the last symbol stops, before the result card shows.
-                feedback.stop()
-                confetti += 1
-                feedback.success()
-            } else {
-                feedback.tick(Double(i) / Double(patternSteps.count))
-            }
-            await pause(last ? 0.7 : dt)
+            if last { feedback.stop() } else { feedback.tick(Double(i) / Double(patternSteps.count)) }
+            await pause(last ? 0.62 : dt)
         }
+
+        // Fireworks the moment the last symbol has settled (final values are on screen).
+        if Task.isCancelled { return }
+        confetti += 1
+        feedback.success()
+        await pause(0.3)
 
         // 4. Reveal: number, card expands back, banner.
         if Task.isCancelled { return }

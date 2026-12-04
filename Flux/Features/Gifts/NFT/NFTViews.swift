@@ -206,8 +206,9 @@ final class LottieHostView: UIView {
 
 // MARK: - Slot text
 
-/// Value that changes in place: old and new text cross-fade inside a fixed-height, clipped line.
-/// The rarity badge has a fixed width and only fades, so neighbouring rows never move.
+/// Drum value: the new text rolls in from the top while the old one rolls out downward, inside a
+/// mask exactly one line high, so two words are never visible on top of each other and the row
+/// height never changes. The rarity badge has a fixed width and only fades in once the value stops.
 struct SlotValue: View {
     let key: String
     let title: String
@@ -228,8 +229,9 @@ struct SlotValue: View {
                     .foregroundStyle(color ?? (muted ? p.muted : p.text))
                     .lineLimit(1)
                     .truncationMode(.tail)
+                    .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: alignment)
                     .id(key)
-                    .transition(.opacity)
+                    .transition(.asymmetric(insertion: .offset(y: -height), removal: .offset(y: height)))
             }
             .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: alignment)
             .clipped()
@@ -240,8 +242,9 @@ struct SlotValue: View {
                     .foregroundStyle(p.accent)
                     .lineLimit(1)
                     .frame(width: 46, height: 20)
-                    .background(p.accent.opacity(0.16), in: Capsule())
+                    .fluxGlass(Capsule(), tint: p.accent.opacity(0.22), fallbackTint: p.accent.opacity(0.16))
                     .opacity(showsRarity ? 1 : 0)
+                    .animation(.easeOut(duration: 0.25), value: showsRarity)
             }
         }
         .frame(height: height)
