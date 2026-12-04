@@ -54,52 +54,43 @@ struct GiftService {
         return owned
     }
 
-    /// Returns the rolled look for unique (NFT) gifts, nil for variant gifts. Saved before the animation starts.
+    /// Rolls a look for the gift's collection and saves it before the animation starts.
     @discardableResult
     func upgrade(_ owned: OwnedGift, payer: Account) throws -> NFTLook? {
-        guard let def = GiftCatalog.find(owned.catalogID), def.isUpgradable else { throw GiftError.notUpgradable }
-        if def.nft {
-            guard owned.nftModel == nil else { throw GiftError.notUpgradable }
-        } else {
-            guard owned.variant == nil else { throw GiftError.notUpgradable }
-        }
+        guard let def = GiftCatalog.find(owned.catalogID), owned.nftModel == nil else { throw GiftError.notUpgradable }
         guard payer.stars >= GiftCatalog.upgradePrice else { throw GiftError.notEnoughStars }
-
-        if def.nft {
-            guard let look = PlushPepe.shared.roll() else { throw GiftError.notUpgradable }
-            payer.stars -= GiftCatalog.upgradePrice
-            owned.nftModel = look.model.name
-            owned.nftBackdrop = look.backdrop.name
-            owned.nftPattern = look.pattern.name
-            owned.nftNumber = allocateNumber(catalogID: owned.catalogID)
-            owned.nftOwnerName = payer.name
-            owned.upgradedAt = Date()
-            applyStats(owned, look: look, def: def)
-            try? context.save()
-            return look
-        }
+        let collection = owned.collection
+        guard let look = collection.roll() else { throw GiftError.notUpgradable }
         payer.stars -= GiftCatalog.upgradePrice
-        owned.variant = def.variants.randomElement()
+        owned.variant = nil
+        owned.nftModel = look.model.name
+        owned.nftBackdrop = look.backdrop.name
+        owned.nftPattern = look.pattern.name
+        owned.nftNumber = allocateNumber(catalogID: owned.catalogID, supply: collection.config.supply)
+        owned.nftOwnerName = payer.name
+        owned.upgradedAt = Date()
+        applyStats(owned, look: look, def: def)
         try? context.save()
-        return nil
+        return look
     }
 
     /// Random unique number per collection on this device, shown as #1234.
-    private func allocateNumber(catalogID: String) -> Int {
+    private func allocateNumber(catalogID: String, supply: Int) -> Int {
         let all = (try? context.fetch(FetchDescriptor<OwnedGift>())) ?? []
         let used = Set(all.filter { $0.catalogID == catalogID }.compactMap { $0.nftNumber })
-        var number = Int.random(in: 1...NFTStats.supply)
+        var number = Int.random(in: 1...supply)
         var attempts = 0
         while used.contains(number) && attempts < 20000 {
-            number = Int.random(in: 1...NFTStats.supply)
+            number = Int.random(in: 1...supply)
             attempts += 1
         }
         return number
     }
 
     private func applyStats(_ owned: OwnedGift, look: NFTLook, def: GiftDefinition) {
-        owned.nftTotal = NFTStats.supply
-        owned.nftIssued = Int.random(in: (NFTStats.supply * 92 / 100)...(NFTStats.supply - 8))
+        let supply = owned.collection.config.supply
+        owned.nftTotal = supply
+        owned.nftIssued = Int.random(in: (supply * 92 / 100)...(supply - 8))
         owned.nftValue = NFTStats.value(for: look, basePriceStars: def.price + GiftCatalog.upgradePrice)
     }
 

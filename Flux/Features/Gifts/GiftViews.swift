@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// Gift shop: catalog grid with prices and limited stock, then a send sheet.
+/// Gift shop: a tab per real collection (plus "All"), each with its card and model preview.
 struct GiftShopView: View {
     let me: Account
     let presetRecipientID: UUID?
@@ -9,6 +9,7 @@ struct GiftShopView: View {
     @EnvironmentObject private var router: Router
     @Environment(\.palette) private var p
     @State private var selected: GiftDefinition?
+    @State private var tab: String? = nil
 
     var body: some View {
         VStack(spacing: 0) {
@@ -19,23 +20,63 @@ struct GiftShopView: View {
                 }
                 .padding(.trailing, 8)
             }
+            tabs
             ScrollView {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
-                    ForEach(GiftCatalog.all) { gift in
-                        Button {
-                            Haptics.selection()
-                            selected = gift
-                        } label: { GiftCard(gift: gift) }
-                        .buttonStyle(PressableStyle())
+                if let tab, let gift = GiftCatalog.find(tab) {
+                    CollectionShowcase(gift: gift) { selected = gift }
+                        .padding(16)
+                } else {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 2), spacing: 10) {
+                        ForEach(GiftCatalog.all) { gift in
+                            Button {
+                                Haptics.selection()
+                                selected = gift
+                            } label: { GiftCard(gift: gift) }
+                            .buttonStyle(PressableStyle())
+                        }
                     }
+                    .padding(16)
                 }
-                .padding(16)
             }
         }
         .background(p.bg.ignoresSafeArea())
         .sheet(item: $selected) { gift in
             SendGiftSheet(me: me, gift: gift, presetRecipientID: presetRecipientID)
         }
+    }
+
+    private var tabs: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            GlassGroup(spacing: 6) {
+                HStack(spacing: 6) {
+                    tabButton(id: nil, title: settings.t("gifts_all"))
+                    ForEach(GiftCatalog.all) { gift in
+                        tabButton(id: gift.id, title: gift.title)
+                    }
+                }
+                .padding(.horizontal, 15)
+                .padding(.vertical, 8)
+            }
+        }
+        .background(p.surface)
+        .overlay(alignment: .bottom) { Rectangle().fill(p.border).frame(height: 1) }
+    }
+
+    private func tabButton(id: String?, title: String) -> some View {
+        let active = tab == id
+        return Button {
+            Haptics.selection()
+            withAnimation(settings.spring) { tab = id }
+        } label: {
+            Text(title)
+                .font(.roboto(13, .medium, relativeTo: .subheadline))
+                .foregroundStyle(active ? Color.white : p.muted)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .fluxGlass(Capsule(), tint: active ? p.accent : nil, interactive: true,
+                           fallbackTint: active ? p.accent : Color.clear)
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -47,19 +88,13 @@ private struct GiftCard: View {
     var body: some View {
         let left = GiftStock.remaining(gift)
         VStack(spacing: 6) {
-            GiftArtwork(gift: gift, size: 58)
-                .frame(height: 64)
+            GiftArtwork(gift: gift, size: 96)
+                .frame(height: 100)
             Text(gift.title)
-                .font(.roboto(13, .medium))
+                .font(.roboto(14, .medium))
                 .foregroundStyle(p.text)
                 .lineLimit(1)
-            HStack(spacing: 3) {
-                Image(systemName: "star.fill").font(.system(size: 10)).foregroundStyle(Tokens.Brand.gold)
-                Text("\(gift.price)").font(.roboto(12, .medium)).foregroundStyle(p.text)
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(p.bg, in: Capsule())
+            PriceTag(price: gift.price)
             if let left, let limit = gift.limit {
                 Text(left == 0 ? settings.t("sold_out") : "\(left)/\(limit)")
                     .font(.roboto(10))
@@ -81,6 +116,79 @@ private struct GiftCard: View {
             }
         }
         .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous).stroke(p.border, lineWidth: 1))
+    }
+}
+
+private struct PriceTag: View {
+    let price: Int
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "star.fill").font(.system(size: 10)).foregroundStyle(Tokens.Brand.gold)
+            Text("\(price)").font(.roboto(12, .medium)).foregroundStyle(p.text)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(p.bg, in: Capsule())
+    }
+}
+
+/// One collection: animated card, buy button, then every model it can roll with its rarity.
+private struct CollectionShowcase: View {
+    let gift: GiftDefinition
+    var onBuy: () -> Void
+    @EnvironmentObject private var settings: AppSettings
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        let collection = NFTCollections.collection(for: gift.id) ?? NFTCollections.fallback
+        let left = GiftStock.remaining(gift)
+        VStack(spacing: 14) {
+            GiftArtwork(gift: gift, size: 200)
+            Text(gift.title)
+                .font(.roboto(22, .bold))
+                .foregroundStyle(p.text)
+            Text(String(format: settings.t("gift_collection_counts"), collection.models.count,
+                        collection.backdrops.count, collection.patterns.count))
+                .font(.roboto(13))
+                .foregroundStyle(p.muted)
+            if let left, let limit = gift.limit {
+                Text(left == 0 ? settings.t("sold_out") : "\(left)/\(limit)")
+                    .font(.roboto(12))
+                    .foregroundStyle(left == 0 ? p.danger : p.muted)
+            }
+            PrimaryButton(title: String(format: settings.t("send_for_stars"), gift.price)) {
+                Haptics.selection()
+                onBuy()
+            }
+            .disabled(left == 0)
+            SectionLabel(text: settings.t("gift_collection_models"))
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                ForEach(collection.models) { model in
+                    VStack(spacing: 2) {
+                        if let image = NFTAssets.shared.thumbnail(model.file) {
+                            Image(uiImage: image)
+                                .resizable()
+                                .interpolation(.medium)
+                                .scaledToFit()
+                                .frame(width: 56, height: 56)
+                        }
+                        Text(model.name)
+                            .font(.roboto(10))
+                            .foregroundStyle(p.text)
+                            .lineLimit(1)
+                        Text(NFTAssets.rarity(model.rarityPermille))
+                            .font(.roboto(9, .medium))
+                            .foregroundStyle(p.accent)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+                    .background(p.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+            }
+        }
+        .onAppear { collection.prewarmRoulette() }
     }
 }
 
@@ -194,7 +302,7 @@ struct GiftGrid: View {
                 if let def = GiftCatalog.find(owned.catalogID) {
                     Button { opened = owned } label: {
                         VStack(spacing: 4) {
-                            GiftArtwork(gift: def, variant: owned.variant, nft: owned.nftLook, size: 56)
+                            GiftArtwork(gift: def, nft: owned.nftLook, size: 56)
                             Text(owned.senderName).font(.roboto(11)).foregroundStyle(p.muted).lineLimit(1)
                         }
                         .frame(maxWidth: .infinity)
@@ -214,90 +322,12 @@ struct GiftGrid: View {
     }
 }
 
-/// Unique-capable gifts open the Telegram-style card; the rest keep the classic sheet.
+/// Every gift is a real collection gift, so all of them open the Telegram-style card.
 struct GiftDetailSheet: View {
     let owned: OwnedGift
     let me: Account
 
     var body: some View {
-        if GiftCatalog.find(owned.catalogID)?.nft == true {
-            GiftCardSheet(owned: owned, me: me)
-        } else {
-            ClassicGiftSheet(owned: owned, me: me)
-        }
-    }
-}
-
-/// renderGiftViewModal + pin menu + variant upgrade.
-private struct ClassicGiftSheet: View {
-    let owned: OwnedGift
-    let me: Account
-    @EnvironmentObject private var settings: AppSettings
-    @EnvironmentObject private var toasts: ToastCenter
-    @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.palette) private var p
-    @State private var spin = false
-
-    var body: some View {
-        let def = GiftCatalog.find(owned.catalogID)
-        let service = GiftService(context: context)
-        ScrollView {
-            VStack(spacing: 12) {
-                if let def {
-                    GiftArtwork(gift: def, variant: owned.variant, size: 140)
-                        .rotation3DEffect(.degrees(spin ? 360 : 0), axis: (x: 0, y: 1, z: 0))
-                        .padding(.top, 24)
-                    Text(def.title + (owned.serial > 0 ? " #\(owned.serial)" : ""))
-                        .font(.roboto(22, .bold))
-                        .foregroundStyle(p.text)
-                    Text(String(format: settings.t("gift_from"), owned.senderName))
-                        .font(.roboto(14))
-                        .foregroundStyle(p.muted)
-                    if !owned.note.isEmpty {
-                        Text(owned.note).font(.roboto(14)).foregroundStyle(p.text).multilineTextAlignment(.center)
-                    }
-                    VStack(spacing: 8) {
-                        Button {
-                            service.togglePin(owned)
-                            Haptics.selection()
-                        } label: {
-                            SettingsRow(icon: owned.isPinned ? "pin.slash" : "pin",
-                                        title: settings.t(owned.isPinned ? "unpin_from_profile" : "pin_to_profile"))
-                        }
-                        .buttonStyle(.plain)
-                        if def.isUpgradable && owned.variant == nil {
-                            Button {
-                                do {
-                                    try service.upgrade(owned, payer: me)
-                                    withAnimation(.spring(response: 0.8, dampingFraction: 0.7)) { spin.toggle() }
-                                    toasts.show(settings.t("gift_upgraded"), .success)
-                                } catch let e as GiftError {
-                                    toasts.show(settings.t(e.key), .error)
-                                } catch {}
-                            } label: {
-                                SettingsRow(icon: "wand.and.stars", title: settings.t("upgrade_gift"),
-                                            subtitle: "\(GiftCatalog.upgradePrice) ★")
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        Button {
-                            service.convertToStars(owned, owner: me)
-                            toasts.show(settings.t("gift_converted"), .success)
-                            dismiss()
-                        } label: {
-                            SettingsRow(icon: "star", title: settings.t("convert_to_stars"),
-                                        subtitle: "+\(max(1, def.price * 85 / 100)) ★", iconTint: Tokens.Brand.gold)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(.top, 8)
-                }
-            }
-            .padding(16)
-        }
-        .background(p.bg.ignoresSafeArea())
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        GiftCardSheet(owned: owned, me: me)
     }
 }

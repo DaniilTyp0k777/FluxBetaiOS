@@ -254,6 +254,9 @@ enum L10n {
         "nft_more": ["more", "подробнее", "детальніше"],
         "nft_value_info": ["Estimated on this device from the gift price and the rarity of its model, backdrop and symbol.", "Оценка считается на устройстве: цена подарка и редкость модели, фона и узора.", "Оцінка рахується на пристрої: ціна подарунка та рідкість моделі, фону й візерунка."],
         "nft_ok": ["OK", "OK", "OK"],
+        "gifts_all": ["All", "Все", "Усі"],
+        "gift_collection_models": ["Models in this collection", "Модели коллекции", "Моделі колекції"],
+        "gift_collection_counts": ["%d models · %d backdrops · %d symbols", "%d моделей · %d фонов · %d узоров", "%d моделей · %d фонів · %d візерунків"],
         "convert_to_stars": ["Convert to stars", "Обменять на звёзды", "Обміняти на зірки"],
         "gift_converted": ["Converted to stars", "Обменено на звёзды", "Обміняно на зірки"],
     ]

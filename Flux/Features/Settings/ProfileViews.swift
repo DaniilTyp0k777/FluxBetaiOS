@@ -32,7 +32,7 @@ struct MyProfileView: View {
                 Text(me.name)
                     .font(.roboto(22, .bold, relativeTo: .title2))
                     .foregroundStyle(p.text)
-                if let worn, let look = worn.nftLook, let image = PlushPepe.shared.thumbnail(look.model.file) {
+                if let worn, let look = worn.nftLook, let image = NFTAssets.shared.thumbnail(look.model.file) {
                     Button { opened = worn } label: {
                         Image(uiImage: image)
                             .resizable()

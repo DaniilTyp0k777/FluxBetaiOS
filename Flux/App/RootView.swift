@@ -4,6 +4,7 @@ struct RootView: View {
     @EnvironmentObject private var session: SessionStore
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var toasts: ToastCenter
+    @Environment(\.modelContext) private var context
 
     var body: some View {
         let palette = settings.theme.palette
@@ -22,6 +23,7 @@ struct RootView: View {
         .preferredColorScheme(session.current == nil ? .light : palette.colorScheme)
         .tint(palette.accent)
         .modifier(ToastHost(center: toasts))
+        .task { GiftMigration.run(context: context) }
     }
 }
 

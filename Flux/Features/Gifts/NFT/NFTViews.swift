@@ -4,7 +4,7 @@ import Lottie
 
 /// Radial backdrop like Telegram's unique gifts: centerColor in the middle, edgeColor outside.
 struct NFTBackdropView: View {
-    let backdrop: PPBackdrop
+    let backdrop: NFTBackdrop
     var center: UnitPoint = .center
 
     var body: some View {
@@ -17,7 +17,7 @@ struct NFTBackdropView: View {
 
 /// Pattern symbols repeated on rings around the model, tinted with the backdrop's patternColor.
 struct NFTPatternView: View {
-    let pattern: PPPattern
+    let pattern: NFTPattern
     let color: Color
     var centerOffset: CGFloat = 0
 
@@ -38,7 +38,7 @@ struct NFTPatternView: View {
     ]
 
     var body: some View {
-        let image = PlushPepe.shared.patternImage(pattern)
+        let image = NFTAssets.shared.patternImage(pattern)
         Canvas { ctx, size in
             guard let image else { return }
             var symbol = ctx.resolve(Image(uiImage: image).renderingMode(.template))
@@ -69,7 +69,7 @@ struct NFTModelLayer: View {
 
     var body: some View {
         ZStack {
-            if let image = PlushPepe.shared.thumbnail(file) {
+            if let image = NFTAssets.shared.thumbnail(file) {
                 Image(uiImage: image)
                     .resizable()
                     .interpolation(.medium)
@@ -89,8 +89,8 @@ struct NFTModelLayer: View {
 /// constant size; backdrop and pattern cross-fade.
 struct NFTHero: View {
     let modelFile: String
-    let backdrop: PPBackdrop
-    let pattern: PPPattern
+    let backdrop: NFTBackdrop
+    let pattern: NFTPattern
     var animateModel: Bool = true
     var modelScale: CGFloat = 0.56
     /// Vertical offset of the model (and the pattern rings / gradient center) from the middle.
@@ -128,8 +128,8 @@ struct NFTHero: View {
 /// Square gift tile used in the shop, grids and chat bubbles.
 struct NFTGiftArtwork: View {
     let modelFile: String
-    let backdrop: PPBackdrop
-    let pattern: PPPattern
+    let backdrop: NFTBackdrop
+    let pattern: NFTPattern
     let size: CGFloat
     var animated: Bool = false
 
@@ -191,12 +191,12 @@ final class LottieHostView: UIView {
     func load(_ name: String) {
         guard name != file else { return }
         file = name
-        if let cached = PlushPepe.shared.cachedAnimation(name) {
+        if let cached = NFTAssets.shared.cachedAnimation(name) {
             show(cached)
             return
         }
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let animation = PlushPepe.shared.animation(name)
+            let animation = NFTAssets.shared.animation(name)
             DispatchQueue.main.async {
                 guard let self, self.file == name, let animation else { return }
                 self.show(animation)

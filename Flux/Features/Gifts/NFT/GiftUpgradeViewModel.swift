@@ -6,18 +6,19 @@ final class GiftUpgradeViewModel: ObservableObject {
     enum Phase: Equatable { case idle, model, backdrop, pattern, finished }
 
     @Published private(set) var phase: Phase
-    @Published private(set) var model: PPModel?
-    @Published private(set) var backdrop: PPBackdrop
-    @Published private(set) var pattern: PPPattern
+    @Published private(set) var model: NFTModel?
+    @Published private(set) var backdrop: NFTBackdrop
+    @Published private(set) var pattern: NFTPattern
     @Published private(set) var number: Int?
     @Published private(set) var confetti = 0
     @Published var showBanner = false
 
-    private let catalog = PlushPepe.shared
+    private let catalog: NFTCollection
     private let feedback = RouletteFeedback()
     private var runner: Task<Void, Never>?
 
     init(owned: OwnedGift) {
+        catalog = owned.collection
         if let look = owned.nftLook {
             phase = .finished
             model = look.model
@@ -27,8 +28,8 @@ final class GiftUpgradeViewModel: ObservableObject {
         } else {
             phase = .idle
             model = nil
-            backdrop = PlushPepe.shared.defaultBackdrop
-            pattern = PlushPepe.shared.defaultPattern
+            backdrop = owned.collection.defaultBackdrop
+            pattern = owned.collection.defaultPattern
             number = nil
         }
     }
@@ -80,7 +81,7 @@ final class GiftUpgradeViewModel: ObservableObject {
         for (i, dt) in modelSteps.enumerated() {
             if Task.isCancelled { return }
             let last = i == modelSteps.count - 1
-            let next: PPModel? = last ? result.model
+            let next: NFTModel? = last ? result.model
                 : catalog.randomModel(excluding: [model?.name ?? "", result.model.name])
             withAnimation(last ? Self.landing : Self.step(min(dt * 0.95, 0.6))) { model = next }
             if last { feedback.stop() } else { feedback.tick(Double(i) / Double(modelSteps.count)) }

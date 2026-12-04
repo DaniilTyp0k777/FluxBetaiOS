@@ -25,10 +25,10 @@ struct GiftCardSheet: View {
         _vm = StateObject(wrappedValue: GiftUpgradeViewModel(owned: owned))
     }
 
-    private var catalog: PlushPepe { PlushPepe.shared }
+    private var catalog: NFTCollection { owned.collection }
     private var def: GiftDefinition? { GiftCatalog.find(owned.catalogID) }
     private var isMine: Bool { owned.ownerID == me.id }
-    private var canUpgrade: Bool { isMine && def?.nft == true && owned.nftModel == nil }
+    private var canUpgrade: Bool { isMine && def != nil && owned.nftModel == nil }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -61,7 +61,7 @@ struct GiftCardSheet: View {
         .interactiveDismissDisabled(vm.isSpinning)
         .onAppear {
             catalog.prewarmRoulette()
-            if let file = owned.nftLook?.model.file { catalog.prewarmAnimation(file) }
+            if let file = owned.nftLook?.model.file { NFTAssets.shared.prewarmAnimation(file) }
             GiftService(context: context).ensureStats(owned)
         }
         .onDisappear { vm.cancel() }
@@ -273,7 +273,7 @@ struct GiftCardSheet: View {
     private var modelSlot: some View {
         if let model = vm.model {
             SlotValue(key: model.name, title: model.name,
-                      rarity: vm.phase == .model ? nil : PlushPepe.rarity(model.rarityPermille))
+                      rarity: vm.phase == .model ? nil : NFTAssets.rarity(model.rarityPermille))
         } else {
             SlotValue(key: "random", title: settings.t("nft_random"), muted: true)
         }
@@ -283,7 +283,7 @@ struct GiftCardSheet: View {
     private var patternSlot: some View {
         if vm.patternRevealed {
             SlotValue(key: vm.pattern.name, title: vm.pattern.name,
-                      rarity: vm.phase == .pattern ? nil : PlushPepe.rarity(vm.pattern.rarityPermille))
+                      rarity: vm.phase == .pattern ? nil : NFTAssets.rarity(vm.pattern.rarityPermille))
         } else {
             SlotValue(key: "random", title: settings.t("nft_random"), muted: true)
         }
@@ -293,7 +293,7 @@ struct GiftCardSheet: View {
     private var backdropSlot: some View {
         if vm.backdropRevealed {
             SlotValue(key: vm.backdrop.name, title: vm.backdrop.name,
-                      rarity: vm.phase == .backdrop ? nil : PlushPepe.rarity(vm.backdrop.rarityPermille))
+                      rarity: vm.phase == .backdrop ? nil : NFTAssets.rarity(vm.backdrop.rarityPermille))
         } else {
             SlotValue(key: "random", title: settings.t("nft_random"), muted: true)
         }
@@ -334,7 +334,7 @@ struct GiftCardSheet: View {
 
     private var banner: some View {
         HStack(spacing: 12) {
-            if let image = catalog.thumbnail(vm.modelFile) {
+            if let image = NFTAssets.shared.thumbnail(vm.modelFile) {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
@@ -368,7 +368,7 @@ struct GiftCardSheet: View {
         do {
             let service = GiftService(context: context)
             guard let look = try service.upgrade(owned, payer: me), let number = owned.nftNumber else { return }
-            catalog.prewarmAnimation(look.model.file)
+            NFTAssets.shared.prewarmAnimation(look.model.file)
             Haptics.medium()
             vm.run(to: look, number: number)
         } catch let error as GiftError {

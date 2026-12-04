@@ -1,34 +1,18 @@
 import SwiftUI
 import UIKit
 
-/// Renders a catalog gift: bundled PNG for limited gifts, SF Symbol on a tinted disc otherwise.
+/// Renders a catalog gift as its collection tile: backdrop + pattern + model (original until upgraded).
 struct GiftArtwork: View {
     let gift: GiftDefinition
-    var variant: String? = nil
     var nft: NFTLook? = nil
     var size: CGFloat = 64
 
     var body: some View {
-        if gift.nft {
-            let catalog = PlushPepe.shared
-            NFTGiftArtwork(modelFile: nft?.model.file ?? catalog.originalFile,
-                           backdrop: nft?.backdrop ?? catalog.defaultBackdrop,
-                           pattern: nft?.pattern ?? catalog.defaultPattern,
-                           size: size, animated: size >= 90)
-        } else if let name = variant ?? gift.imageName, let img = UIImage(named: name) {
-            Image(uiImage: img)
-                .resizable()
-                .scaledToFit()
-                .frame(width: size, height: size)
-        } else {
-            ZStack {
-                Circle().fill(Color(hex: gift.tint).opacity(0.18))
-                Image(systemName: gift.symbol ?? "gift.fill")
-                    .font(.system(size: size * 0.46, weight: .semibold))
-                    .foregroundStyle(Color(hex: gift.tint == 0x0F172A ? 0xFACC15 : gift.tint))
-            }
-            .frame(width: size, height: size)
-        }
+        let collection = NFTCollections.collection(for: gift.id) ?? NFTCollections.fallback
+        NFTGiftArtwork(modelFile: nft?.model.file ?? collection.originalFile,
+                       backdrop: nft?.backdrop ?? collection.defaultBackdrop,
+                       pattern: nft?.pattern ?? collection.defaultPattern,
+                       size: size, animated: size >= 90)
     }
 }
 
@@ -38,26 +22,12 @@ struct OrbitGiftImage: View {
     let size: CGFloat
 
     var body: some View {
-        if let def = GiftCatalog.find(owned.catalogID) {
-            if def.nft {
-                if let image = PlushPepe.shared.thumbnail(owned.nftLook?.model.file ?? PlushPepe.shared.originalFile) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .interpolation(.medium)
-                        .scaledToFit()
-                        .frame(width: size, height: size)
-                }
-            } else if let name = owned.variant ?? def.imageName, let image = UIImage(named: name) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: size, height: size)
-            } else {
-                Image(systemName: def.symbol ?? "gift.fill")
-                    .font(.system(size: size * 0.7, weight: .semibold))
-                    .foregroundStyle(Color(hex: def.tint == 0x0F172A ? 0xFACC15 : def.tint))
-                    .frame(width: size, height: size)
-            }
+        if let image = NFTAssets.shared.thumbnail(owned.modelFile) {
+            Image(uiImage: image)
+                .resizable()
+                .interpolation(.medium)
+                .scaledToFit()
+                .frame(width: size, height: size)
         }
     }
 }
