@@ -63,6 +63,7 @@ struct HeaderIconButton: View {
             Image(systemName: systemName)
                 .font(.system(size: 19, weight: .regular))
                 .frame(width: Tokens.Size.headerAction, height: Tokens.Size.headerAction)
+                .fluxGlass(Circle(), interactive: true, fallbackTint: Color.clear)
                 .contentShape(Rectangle().inset(by: -4))
         }
         .buttonStyle(PressableStyle())
@@ -97,7 +98,8 @@ struct PrimaryButton: View {
             .font(.roboto(16, .medium, relativeTo: .headline))
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: 46)
-            .background(color ?? p.accent, in: RoundedRectangle(cornerRadius: Tokens.Radius.input, style: .continuous))
+            .fluxGlass(RoundedRectangle(cornerRadius: Tokens.Radius.input, style: .continuous),
+                           tint: color ?? p.accent, interactive: true)
         }
         .buttonStyle(PressableStyle())
         .disabled(busy)

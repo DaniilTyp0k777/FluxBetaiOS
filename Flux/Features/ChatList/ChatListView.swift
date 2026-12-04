@@ -84,7 +84,7 @@ struct ChatListView: View {
             }
             .padding(.vertical, 8)
             .padding(.horizontal, 15)
-            .background(p.border, in: Capsule())
+            .fluxGlass(Capsule(), fallbackTint: p.border.opacity(0.85))
         }
         .padding(.horizontal, 15)
         .padding(.vertical, 10)
@@ -94,6 +94,7 @@ struct ChatListView: View {
 
     private var folderBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
+            GlassGroup(spacing: 6) {
             HStack(spacing: 6) {
                 ForEach(ChatFolder.allCases) { folder in
                     let active = vm.folder == folder
@@ -115,14 +116,15 @@ struct ChatListView: View {
                         .foregroundStyle(active ? Color.white : p.muted)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
-                        .background(active ? p.accent : Color.clear, in: Capsule())
-                        .overlay(Capsule().stroke(active ? Color.clear : p.border, lineWidth: 1))
+                        .fluxGlass(Capsule(), tint: active ? p.accent : nil, interactive: true,
+                                   fallbackTint: active ? p.accent : Color.clear)
                     }
                     .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, 15)
             .padding(.vertical, 8)
+            }
         }
         .overlay(alignment: .bottom) { Rectangle().fill(p.border).frame(height: 1) }
     }
@@ -236,8 +238,8 @@ struct ChatListView: View {
                 .font(.system(size: 20, weight: .regular))
                 .foregroundStyle(p.text)
                 .frame(width: 52, height: 52)
-                .background(p.bg, in: RoundedRectangle(cornerRadius: Tokens.Radius.sidebarAction, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.sidebarAction, style: .continuous).stroke(p.border, lineWidth: 1))
+                .fluxGlass(RoundedRectangle(cornerRadius: Tokens.Radius.sidebarAction, style: .continuous),
+                           interactive: true, fallbackTint: p.bg.opacity(0.55))
                 .shadow(color: .black.opacity(0.25), radius: 10, y: 6)
         }
         .padding(.trailing, 16)

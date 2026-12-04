@@ -40,7 +40,11 @@ struct InputBar: View {
             .padding(.vertical, 4)
             .frame(minHeight: 56)
         }
-        .background(p.inputBar.ignoresSafeArea(edges: .bottom))
+        .background {
+            Color.clear
+                .fluxGlass(Rectangle(), tint: p.inputBar.opacity(0.85), fallbackTint: p.inputBar)
+                .ignoresSafeArea(edges: .bottom)
+        }
         .overlay(alignment: .top) { Rectangle().fill(p.border).frame(height: 1) }
         .animation(settings.spring, value: vm.replyTo?.id)
         .animation(settings.spring, value: recorder.isRecording)

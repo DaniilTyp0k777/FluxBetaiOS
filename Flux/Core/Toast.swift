@@ -69,11 +69,9 @@ private struct ToastView: View {
             .padding(.vertical, 12)
             .padding(.horizontal, 14)
             .frame(maxWidth: 560)
-            .background(
-                RoundedRectangle(cornerRadius: Tokens.Radius.toast, style: .continuous)
-                    .fill(Color(hex: 0x0F172A, opacity: 0.92))
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: Tokens.Radius.toast, style: .continuous))
-            )
+            .fluxGlass(RoundedRectangle(cornerRadius: Tokens.Radius.toast, style: .continuous),
+                       tint: Color(hex: 0x0F172A, opacity: 0.6),
+                       fallbackTint: Color(hex: 0x0F172A, opacity: 0.92))
             .overlay(
                 RoundedRectangle(cornerRadius: Tokens.Radius.toast, style: .continuous)
                     .stroke(borderColor, lineWidth: 1)
