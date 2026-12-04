@@ -74,6 +74,7 @@ struct GiftService {
             owned.nftNumber = allocateNumber(catalogID: owned.catalogID)
             owned.nftOwnerName = payer.name
             owned.upgradedAt = Date()
+            applyStats(owned, look: look, def: def)
             try? context.save()
             return look
         }
@@ -87,13 +88,72 @@ struct GiftService {
     private func allocateNumber(catalogID: String) -> Int {
         let all = (try? context.fetch(FetchDescriptor<OwnedGift>())) ?? []
         let used = Set(all.filter { $0.catalogID == catalogID }.compactMap { $0.nftNumber })
-        var number = Int.random(in: 1...9999)
+        var number = Int.random(in: 1...NFTStats.supply)
         var attempts = 0
         while used.contains(number) && attempts < 20000 {
-            number = Int.random(in: 1...9999)
+            number = Int.random(in: 1...NFTStats.supply)
             attempts += 1
         }
         return number
+    }
+
+    private func applyStats(_ owned: OwnedGift, look: NFTLook, def: GiftDefinition) {
+        owned.nftTotal = NFTStats.supply
+        owned.nftIssued = Int.random(in: (NFTStats.supply * 92 / 100)...(NFTStats.supply - 8))
+        owned.nftValue = NFTStats.value(for: look, basePriceStars: def.price + GiftCatalog.upgradePrice)
+    }
+
+    /// Fills supply/value for gifts upgraded before these fields existed.
+    func ensureStats(_ owned: OwnedGift) {
+        guard owned.nftValue == nil, let look = owned.nftLook, let def = GiftCatalog.find(owned.catalogID) else { return }
+        applyStats(owned, look: look, def: def)
+        try? context.save()
+    }
+
+    func transfer(_ owned: OwnedGift, from sender: Account, to recipient: Account) {
+        owned.ownerID = recipient.id
+        owned.senderID = sender.id
+        owned.senderName = sender.name
+        owned.isPinned = false
+        owned.isWorn = false
+        owned.isHidden = false
+        if owned.isNFT { owned.nftOwnerName = recipient.name }
+        let chats = ChatService(context: context)
+        let chat = chats.openDirect(owner: sender, peer: recipient)
+        chats.send(OutgoingMessage(kind: .gift, text: "", giftCatalogID: owned.catalogID), in: chat, from: sender)
+        try? context.save()
+    }
+
+    func sellPrice(_ owned: OwnedGift) -> Int {
+        guard let def = GiftCatalog.find(owned.catalogID) else { return 0 }
+        if let value = owned.nftValue { return max(1, Int(value / NFTStats.uahPerStar)) }
+        return max(1, def.price * 85 / 100)
+    }
+
+    @discardableResult
+    func sell(_ owned: OwnedGift, owner: Account) -> Int {
+        let stars = sellPrice(owned)
+        owner.stars += stars
+        context.delete(owned)
+        try? context.save()
+        return stars
+    }
+
+    /// Only one worn gift per owner; it shows next to the name in the profile.
+    func toggleWorn(_ owned: OwnedGift) {
+        let wear = !owned.isWorn
+        if wear {
+            let ownerID = owned.ownerID
+            let all = (try? context.fetch(FetchDescriptor<OwnedGift>(predicate: #Predicate<OwnedGift> { $0.ownerID == ownerID }))) ?? []
+            for gift in all where gift.isWorn { gift.isWorn = false }
+        }
+        owned.isWorn = wear
+        try? context.save()
+    }
+
+    func toggleHidden(_ owned: OwnedGift) {
+        owned.isHidden.toggle()
+        try? context.save()
     }
 
     func togglePin(_ owned: OwnedGift) {

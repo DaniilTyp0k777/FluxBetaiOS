@@ -214,8 +214,22 @@ struct GiftGrid: View {
     }
 }
 
-/// renderGiftViewModal + pin menu + upgrade modal.
-private struct GiftDetailSheet: View {
+/// Unique-capable gifts open the Telegram-style card; the rest keep the classic sheet.
+struct GiftDetailSheet: View {
+    let owned: OwnedGift
+    let me: Account
+
+    var body: some View {
+        if GiftCatalog.find(owned.catalogID)?.nft == true {
+            GiftCardSheet(owned: owned, me: me)
+        } else {
+            ClassicGiftSheet(owned: owned, me: me)
+        }
+    }
+}
+
+/// renderGiftViewModal + pin menu + variant upgrade.
+private struct ClassicGiftSheet: View {
     let owned: OwnedGift
     let me: Account
     @EnvironmentObject private var settings: AppSettings
@@ -224,7 +238,6 @@ private struct GiftDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.palette) private var p
     @State private var spin = false
-    @State private var showUpgrade = false
 
     var body: some View {
         let def = GiftCatalog.find(owned.catalogID)
@@ -232,24 +245,17 @@ private struct GiftDetailSheet: View {
         ScrollView {
             VStack(spacing: 12) {
                 if let def {
-                    if def.nft {
-                        nftHeader
-                    } else {
-                        GiftArtwork(gift: def, variant: owned.variant, size: 140)
-                            .rotation3DEffect(.degrees(spin ? 360 : 0), axis: (x: 0, y: 1, z: 0))
-                            .padding(.top, 24)
-                        Text(def.title + (owned.serial > 0 ? " #\(owned.serial)" : ""))
-                            .font(.roboto(22, .bold))
-                            .foregroundStyle(p.text)
-                    }
+                    GiftArtwork(gift: def, variant: owned.variant, size: 140)
+                        .rotation3DEffect(.degrees(spin ? 360 : 0), axis: (x: 0, y: 1, z: 0))
+                        .padding(.top, 24)
+                    Text(def.title + (owned.serial > 0 ? " #\(owned.serial)" : ""))
+                        .font(.roboto(22, .bold))
+                        .foregroundStyle(p.text)
                     Text(String(format: settings.t("gift_from"), owned.senderName))
                         .font(.roboto(14))
                         .foregroundStyle(p.muted)
                     if !owned.note.isEmpty {
                         Text(owned.note).font(.roboto(14)).foregroundStyle(p.text).multilineTextAlignment(.center)
-                    }
-                    if def.nft, let look = owned.nftLook {
-                        NFTInfoTable(items: nftItems(look, def: def))
                     }
                     VStack(spacing: 8) {
                         Button {
@@ -260,37 +266,30 @@ private struct GiftDetailSheet: View {
                                         title: settings.t(owned.isPinned ? "unpin_from_profile" : "pin_to_profile"))
                         }
                         .buttonStyle(.plain)
-                        if def.isUpgradable && (def.nft ? owned.nftModel == nil : owned.variant == nil) {
+                        if def.isUpgradable && owned.variant == nil {
                             Button {
-                                if def.nft {
-                                    Haptics.selection()
-                                    showUpgrade = true
-                                } else {
-                                    do {
-                                        try service.upgrade(owned, payer: me)
-                                        withAnimation(.spring(response: 0.8, dampingFraction: 0.7)) { spin.toggle() }
-                                        toasts.show(settings.t("gift_upgraded"), .success)
-                                    } catch let e as GiftError {
-                                        toasts.show(settings.t(e.key), .error)
-                                    } catch {}
-                                }
+                                do {
+                                    try service.upgrade(owned, payer: me)
+                                    withAnimation(.spring(response: 0.8, dampingFraction: 0.7)) { spin.toggle() }
+                                    toasts.show(settings.t("gift_upgraded"), .success)
+                                } catch let e as GiftError {
+                                    toasts.show(settings.t(e.key), .error)
+                                } catch {}
                             } label: {
                                 SettingsRow(icon: "wand.and.stars", title: settings.t("upgrade_gift"),
                                             subtitle: "\(GiftCatalog.upgradePrice) ★")
                             }
                             .buttonStyle(.plain)
                         }
-                        if !owned.isNFT {
-                            Button {
-                                service.convertToStars(owned, owner: me)
-                                toasts.show(settings.t("gift_converted"), .success)
-                                dismiss()
-                            } label: {
-                                SettingsRow(icon: "star", title: settings.t("convert_to_stars"),
-                                            subtitle: "+\(max(1, def.price * 85 / 100)) ★", iconTint: Tokens.Brand.gold)
-                            }
-                            .buttonStyle(.plain)
+                        Button {
+                            service.convertToStars(owned, owner: me)
+                            toasts.show(settings.t("gift_converted"), .success)
+                            dismiss()
+                        } label: {
+                            SettingsRow(icon: "star", title: settings.t("convert_to_stars"),
+                                        subtitle: "+\(max(1, def.price * 85 / 100)) ★", iconTint: Tokens.Brand.gold)
                         }
+                        .buttonStyle(.plain)
                     }
                     .padding(.top, 8)
                 }
@@ -298,48 +297,7 @@ private struct GiftDetailSheet: View {
             .padding(16)
         }
         .background(p.bg.ignoresSafeArea())
-        .presentationDetents(def?.nft == true ? Set<PresentationDetent>([.large]) : Set<PresentationDetent>([.medium, .large]))
+        .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .fullScreenCover(isPresented: $showUpgrade) {
-            GiftUpgradeView(owned: owned, me: me)
-                .environment(\.palette, p)
-        }
-    }
-
-    private var nftHeader: some View {
-        let catalog = PlushPepe.shared
-        let look = owned.nftLook
-        let backdrop = look?.backdrop ?? catalog.defaultBackdrop
-        return NFTHero(modelFile: look?.model.file ?? catalog.originalFile,
-                       backdrop: backdrop,
-                       pattern: look?.pattern ?? catalog.defaultPattern,
-                       animateModel: true, modelScale: 0.55, modelOffset: -14)
-            .frame(height: 260)
-            .overlay(alignment: .bottom) {
-                VStack(spacing: 2) {
-                    Text(catalog.giftName).font(.roboto(20, .bold)).foregroundStyle(.white)
-                    Text(owned.nftNumber.map { "#\($0)" } ?? settings.t("nft_collectible"))
-                        .font(.roboto(13, .medium))
-                        .foregroundStyle(backdrop.textColor)
-                }
-                .shadow(color: .black.opacity(0.25), radius: 6, y: 1)
-                .padding(.bottom, 14)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .padding(.top, 12)
-    }
-
-    private func nftItems(_ look: NFTLook, def: GiftDefinition) -> [NFTInfoItem] {
-        [
-            NFTInfoItem(id: "owner", label: settings.t("nft_owner"), key: "owner", value: owned.nftOwnerName ?? me.name),
-            NFTInfoItem(id: "model", label: settings.t("nft_model"), key: look.model.name, value: look.model.name,
-                        rarity: PlushPepe.rarity(look.model.rarityPermille)),
-            NFTInfoItem(id: "backdrop", label: settings.t("nft_backdrop"), key: look.backdrop.name, value: look.backdrop.name,
-                        rarity: PlushPepe.rarity(look.backdrop.rarityPermille)),
-            NFTInfoItem(id: "pattern", label: settings.t("nft_symbol"), key: look.pattern.name, value: look.pattern.name,
-                        rarity: PlushPepe.rarity(look.pattern.rarityPermille)),
-            NFTInfoItem(id: "value", label: settings.t("nft_value"), key: "value",
-                        value: "\(def.price + GiftCatalog.upgradePrice) ★"),
-        ]
     }
 }

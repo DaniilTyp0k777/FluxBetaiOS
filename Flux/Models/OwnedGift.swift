@@ -21,6 +21,12 @@ final class OwnedGift {
     var nftNumber: Int? = nil
     var nftOwnerName: String? = nil
     var upgradedAt: Date? = nil
+    // Locally generated stats (cdn/api have no supply or value data) and profile flags.
+    var nftIssued: Int? = nil
+    var nftTotal: Int? = nil
+    var nftValue: Double? = nil
+    var wornFlag: Bool? = nil
+    var hiddenFlag: Bool? = nil
 
     init(catalogID: String, ownerID: UUID, senderID: UUID?, senderName: String, note: String, serial: Int) {
         self.id = UUID()

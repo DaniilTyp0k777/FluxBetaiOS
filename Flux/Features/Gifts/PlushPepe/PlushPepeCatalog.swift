@@ -73,10 +73,11 @@ final class PlushPepe {
     private let thumbCache = NSCache<NSString, UIImage>()
     private let patternCache = NSCache<NSNumber, UIImage>()
     private let animationCache = NSCache<NSString, LottieAnimation>()
-    private lazy var atlasImage: CGImage? = {
-        guard let path = Bundle.main.path(forResource: atlas.file, ofType: "png") else { return nil }
-        return UIImage(contentsOfFile: path)?.cgImage
-    }()
+    private let atlasLock = NSLock()
+    private var atlasImage: CGImage?
+    private var atlasLoaded = false
+    private let warmLock = NSLock()
+    private var warmed = false
 
     private init() {
         var decoded: PPData?
@@ -97,7 +98,8 @@ final class PlushPepe {
         atlas = decoded?.patternAtlas ?? PPAtlas(file: "pp_patterns_atlas", cell: 96, columns: 20)
         defaultBackdrop = loadedBackdrops.first { $0.name == "Pacific Green" } ?? loadedBackdrops.first ?? fallbackBackdrop
         defaultPattern = loadedPatterns.first { $0.name == "Clover" } ?? loadedPatterns.first ?? fallbackPattern
-        thumbCache.countLimit = 80
+        thumbCache.countLimit = 120
+        patternCache.countLimit = 400
         animationCache.countLimit = 12
     }
 
@@ -132,34 +134,49 @@ final class PlushPepe {
         return NFTLook(model: m, backdrop: b, pattern: p)
     }
 
-    /// Roulette filler: uniform, never repeats the current item.
-    func randomModel(excluding name: String?) -> PPModel? {
-        models.filter { $0.name != name }.randomElement() ?? models.first
+    /// Roulette filler: uniform, never one of the excluded names (current item and the result).
+    func randomModel(excluding names: Set<String>) -> PPModel? {
+        models.filter { !names.contains($0.name) }.randomElement() ?? models.first
     }
 
-    func randomBackdrop(excluding name: String?) -> PPBackdrop {
-        backdrops.filter { $0.name != name }.randomElement() ?? defaultBackdrop
+    func randomBackdrop(excluding names: Set<String>) -> PPBackdrop {
+        backdrops.filter { !names.contains($0.name) }.randomElement() ?? defaultBackdrop
     }
 
-    func randomPattern(excluding name: String?) -> PPPattern {
-        patterns.filter { $0.name != name }.randomElement() ?? defaultPattern
+    func randomPattern(excluding names: Set<String>) -> PPPattern {
+        patterns.filter { !names.contains($0.name) }.randomElement() ?? defaultPattern
     }
 
     // MARK: Assets
 
+    /// Decoded (display-ready) model thumbnail; safe off the main thread.
     func thumbnail(_ file: String) -> UIImage? {
         let key = file as NSString
         if let cached = thumbCache.object(forKey: key) { return cached }
         guard let path = Bundle.main.path(forResource: file, ofType: "png"),
-              let image = UIImage(contentsOfFile: path) else { return nil }
+              let raw = UIImage(contentsOfFile: path) else { return nil }
+        let image = raw.preparingForDisplay() ?? raw
         thumbCache.setObject(image, forKey: key)
         return image
+    }
+
+    private func loadAtlas() -> CGImage? {
+        atlasLock.lock()
+        defer { atlasLock.unlock() }
+        if !atlasLoaded {
+            atlasLoaded = true
+            if let path = Bundle.main.path(forResource: atlas.file, ofType: "png"),
+               let raw = UIImage(contentsOfFile: path) {
+                atlasImage = (raw.preparingForDisplay() ?? raw).cgImage
+            }
+        }
+        return atlasImage
     }
 
     func patternImage(_ pattern: PPPattern) -> UIImage? {
         let key = NSNumber(value: pattern.index)
         if let cached = patternCache.object(forKey: key) { return cached }
-        guard let atlasImage else { return nil }
+        guard let atlasImage = loadAtlas() else { return nil }
         let cell = atlas.cell
         let rect = CGRect(x: (pattern.index % atlas.columns) * cell, y: (pattern.index / atlas.columns) * cell,
                           width: cell, height: cell)
@@ -167,6 +184,27 @@ final class PlushPepe {
         let image = UIImage(cgImage: cropped).withRenderingMode(.alwaysTemplate)
         patternCache.setObject(image, forKey: key)
         return image
+    }
+
+    /// Decodes every thumbnail and pattern the roulette can show, once, in the background.
+    func prewarmRoulette() {
+        warmLock.lock()
+        let already = warmed
+        warmed = true
+        warmLock.unlock()
+        guard !already else { return }
+        let modelFiles = models.map(\.file) + [originalFile]
+        let allPatterns = patterns
+        DispatchQueue.global(qos: .userInitiated).async { [self] in
+            for file in modelFiles { _ = thumbnail(file) }
+            for pattern in allPatterns { _ = patternImage(pattern) }
+        }
+    }
+
+    /// Decodes a model's Lottie ahead of time (e.g. the rolled result before the reveal).
+    func prewarmAnimation(_ file: String) {
+        guard cachedAnimation(file) == nil else { return }
+        DispatchQueue.global(qos: .userInitiated).async { [self] in _ = animation(file) }
     }
 
     func cachedAnimation(_ file: String) -> LottieAnimation? {
@@ -196,7 +234,61 @@ final class PlushPepe {
     }
 }
 
+/// Supply and value are not published by cdn/api.changes.tg, so they are generated locally
+/// on upgrade and stored with the gift.
+enum NFTStats {
+    static let supply = 2_850
+    static let uahPerStar = 0.55
+
+    static func value(for look: NFTLook, basePriceStars: Int) -> Double {
+        let base = Double(basePriceStars) * uahPerStar
+        let boost = 30.0 / Double(max(look.model.rarityPermille, 1)) * 0.6
+            + 20.0 / Double(max(look.backdrop.rarityPermille, 1)) * 0.25
+            + 5.0 / Double(max(look.pattern.rarityPermille, 1)) * 0.15
+        let value = base * boost * Double.random(in: 0.9...1.15)
+        return (value * 100).rounded() / 100
+    }
+
+    private static let groupFormatter: NumberFormatter = {
+        let f = NumberFormatter()
+        f.numberStyle = .decimal
+        f.groupingSeparator = "\u{00A0}"
+        f.usesGroupingSeparator = true
+        f.maximumFractionDigits = 0
+        return f
+    }()
+
+    private static let moneyFormatter: NumberFormatter = {
+        let f = NumberFormatter()
+        f.numberStyle = .decimal
+        f.groupingSeparator = "\u{00A0}"
+        f.decimalSeparator = ","
+        f.usesGroupingSeparator = true
+        f.minimumFractionDigits = 2
+        f.maximumFractionDigits = 2
+        return f
+    }()
+
+    static func grouped(_ value: Int) -> String {
+        groupFormatter.string(from: NSNumber(value: value)) ?? "\(value)"
+    }
+
+    static func uah(_ value: Double) -> String {
+        "~" + (moneyFormatter.string(from: NSNumber(value: value)) ?? String(format: "%.2f", value)) + "\u{00A0}₴"
+    }
+}
+
 extension OwnedGift {
     var isNFT: Bool { nftModel != nil }
     var nftLook: NFTLook? { PlushPepe.shared.look(model: nftModel, backdrop: nftBackdrop, pattern: nftPattern) }
+
+    var isWorn: Bool {
+        get { wornFlag ?? false }
+        set { wornFlag = newValue }
+    }
+
+    var isHidden: Bool {
+        get { hiddenFlag ?? false }
+        set { hiddenFlag = newValue }
+    }
 }

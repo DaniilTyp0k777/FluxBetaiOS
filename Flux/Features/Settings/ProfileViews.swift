@@ -8,6 +8,7 @@ struct MyProfileView: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var router: Router
     @Environment(\.palette) private var p
+    @State private var opened: OwnedGift?
 
     init(me: Account) {
         self.me = me
@@ -16,17 +17,31 @@ struct MyProfileView: View {
     }
 
     var body: some View {
-        let pinned = gifts.filter(\.isPinned)
+        let visible = gifts.filter { !$0.isHidden }
+        let pinned = visible.filter(\.isPinned)
+        let orbitGifts = pinned.isEmpty ? Array(visible.filter(\.isNFT).prefix(6)) : pinned
+        let worn = visible.first { $0.isWorn }
         VStack(spacing: 14) {
             ZStack {
-                PinnedGiftOrbit(gifts: pinned, radius: 74)
+                GiftOrbitView(gifts: orbitGifts, avatarSize: 104) { opened = $0 }
                 AvatarView(title: me.name, data: me.avatarData, cacheKey: me.id.uuidString, size: 104,
                            fill: AnyShapeStyle(Tokens.Brand.gold), ink: Tokens.Brand.goldInk)
             }
-            .frame(height: 190)
-            Text(me.name)
-                .font(.roboto(22, .bold, relativeTo: .title2))
-                .foregroundStyle(p.text)
+            .frame(height: 214)
+            HStack(spacing: 6) {
+                Text(me.name)
+                    .font(.roboto(22, .bold, relativeTo: .title2))
+                    .foregroundStyle(p.text)
+                if let worn, let look = worn.nftLook, let image = PlushPepe.shared.thumbnail(look.model.file) {
+                    Button { opened = worn } label: {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 26, height: 26)
+                    }
+                    .buttonStyle(PressableStyle())
+                }
+            }
             Text(me.handle)
                 .font(.roboto(14))
                 .foregroundStyle(p.accent)
@@ -43,11 +58,12 @@ struct MyProfileView: View {
                 SettingsRow(icon: "pencil", title: settings.t("section_edit")) { Chevron() }
             }
             .buttonStyle(.plain)
-            if !gifts.isEmpty {
-                SectionLabel(text: settings.t("section_gifts") + " · \(gifts.count)")
-                GiftGrid(gifts: Array(gifts.prefix(9)), me: me)
+            if !visible.isEmpty {
+                SectionLabel(text: settings.t("section_gifts") + " · \(visible.count)")
+                GiftGrid(gifts: Array(visible.prefix(9)), me: me)
             }
         }
+        .sheet(item: $opened) { owned in GiftDetailSheet(owned: owned, me: me) }
     }
 }
 
