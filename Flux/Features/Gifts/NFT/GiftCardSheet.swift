@@ -251,8 +251,8 @@ struct GiftCardSheet: View {
         .padding(.top, 12)
         .padding(.bottom, 16)
         .overlay(alignment: .top) {
-            if let errorText {
-                Text(errorText)
+            if let message = errorText {
+                Text(message)
                     .font(.roboto(13, .medium))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12)
