@@ -2,11 +2,13 @@ import SwiftUI
 import SwiftData
 import UIKit
 
-/// Telegram-style gift card: ~85% bottom sheet with a backdrop hero, glass actions and an info table.
-/// The upgrade roulette runs in place. The sheet body itself only reads `vm.phase`; the hero art,
-/// the title line and the Model / Symbol / Backdrop values are separate views that observe just
-/// their own property, so a roulette tick never rebuilds the whole sheet. Scrolling, swipe-down and
-/// the close button stay live during the animation.
+/// Telegram-style gift card, shown as a floating card (see FloatingCover): side and bottom insets,
+/// all four corners rounded, dim behind. Two layouts:
+/// - full: hero with Transfer / Wear / Sell, full table, footer and button;
+/// - compact (upgrade): shorter hero, Model / Symbol / Backdrop / Value only.
+/// Heights come from the screen's safe-area height, never fixed per device. The hero takes the
+/// space the details leave, so there is no empty gap under the card. The upgrade roulette runs in
+/// place; only small observing subviews re-render on each tick.
 struct GiftCardSheet: View {
     let owned: OwnedGift
     let me: Account
@@ -16,6 +18,7 @@ struct GiftCardSheet: View {
     @EnvironmentObject private var toasts: ToastCenter
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.floatingClose) private var floatingClose
     @Environment(\.palette) private var p
     @State private var showTransfer = false
     @State private var confirmSell = false
@@ -33,34 +36,34 @@ struct GiftCardSheet: View {
     private var def: GiftDefinition? { GiftCatalog.find(owned.catalogID) }
     private var isMine: Bool { owned.ownerID == me.id }
     private var canUpgrade: Bool { isMine && def != nil && owned.nftModel == nil }
+    private static let cardShape = RoundedRectangle(cornerRadius: 38, style: .continuous)
 
     var body: some View {
-        let hideChrome = vm.isSpinning
-        ZStack(alignment: .top) {
-            ScrollView(showsIndicators: false) {
+        let compact = vm.compact || preparing
+        let plain = vm.isPlain
+        GeometryReader { geo in
+            let layout = CardLayout(available: geo.size.height, width: geo.size.width - 20, compact: compact,
+                                    idleUpgrade: canUpgrade && vm.phase == .idle, mine: isMine)
+            ZStack(alignment: .top) {
                 VStack(spacing: 0) {
-                    hero(hideChrome: hideChrome)
-                    details(hideChrome: hideChrome)
-                        .padding(.horizontal, 16)
-                        .padding(.top, 16)
-                        .padding(.bottom, 28)
+                    Spacer(minLength: 0)
+                    cardBody(layout: layout, compact: compact, plain: plain)
+                        .padding(.horizontal, 10)
+                        .padding(.bottom, 8)
                 }
+                UpgradeBanner(vm: vm, giftName: collection.giftName, titleFormat: settings.t("nft_upgraded_title"))
+                    .padding(.top, 6)
+                    .allowsHitTesting(false)
             }
-            .scrollBounceBehavior(.basedOnSize)
-
-            UpgradeBanner(vm: vm, giftName: collection.giftName,
-                          titleFormat: settings.t("nft_upgraded_title"))
-                .allowsHitTesting(false)
-
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+        .overlay {
+            // Full-screen layer above the card: particles start at the screen bottom and cross it.
             ConfettiLayer(vm: vm, accent: p.accent)
                 .allowsHitTesting(false)
                 .ignoresSafeArea()
         }
-        .background(p.bg)
-        .presentationDetents([.fraction(0.85)])
-        .presentationCornerRadius(40)
-        .presentationDragIndicator(.hidden)
-        .presentationBackground(p.bg)
+        .animation(.spring(response: 0.5, dampingFraction: 0.86), value: compact)
         .onAppear {
             collection.prewarmRoulette()
             if let file = owned.nftLook?.model.file { NFTAssets.shared.prewarmAnimation(file) }
@@ -69,7 +72,7 @@ struct GiftCardSheet: View {
         .onDisappear { vm.cancel() }
         .sheet(isPresented: $showTransfer) {
             GiftTransferSheet(owned: owned, me: me) {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { dismiss() }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { close() }
             }
         }
         .confirmationDialog(String(format: settings.t("gift_sell_confirm"), GiftService(context: context).sellPrice(owned)),
@@ -84,48 +87,101 @@ struct GiftCardSheet: View {
         }
     }
 
-    // MARK: Hero
-
-    private func hero(hideChrome: Bool) -> some View {
-        ZStack(alignment: .top) {
-            HeroArt(vm: vm)
-            VStack(spacing: 0) {
-                HStack {
-                    GlassCircleButton(systemName: "xmark") { dismiss() }
-                    Spacer()
-                    moreMenu
-                        .opacity(hideChrome ? 0 : 1)
-                        .allowsHitTesting(!hideChrome)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-                Spacer(minLength: 0)
-                HeroTitle(vm: vm, giftName: collection.giftName, fallback: settings.t("nft_collectible"))
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 14)
-                actionRow
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 16)
-                    .opacity(hideChrome ? 0 : 1)
-                    .allowsHitTesting(!hideChrome)
-            }
-        }
-        .frame(height: 430)
-        .clipped()
-        .animation(.easeInOut(duration: 0.3), value: hideChrome)
+    private func close() {
+        if let floatingClose { floatingClose() } else { dismiss() }
     }
 
-    private var actionRow: some View {
+    // MARK: Card
+
+    @ViewBuilder
+    private func cardBody(layout: CardLayout, compact: Bool, plain: Bool) -> some View {
+        Group {
+            if layout.scrolls {
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 0) {
+                        hero(compact: compact, plain: plain)
+                            .frame(height: layout.minHero)
+                        details(compact: compact)
+                    }
+                }
+                .frame(height: layout.room)
+            } else {
+                VStack(spacing: 0) {
+                    hero(compact: compact, plain: plain)
+                        .frame(minHeight: layout.minHero, maxHeight: .infinity)
+                    details(compact: compact)
+                }
+                .frame(height: layout.cardHeight)
+            }
+        }
+        .clipShape(Self.cardShape)
+        .background {
+            ZStack {
+                Self.cardShape
+                    .fill(p.bg)
+                    .shadow(color: .black.opacity(0.35), radius: 24, y: 10)
+                Color.clear
+                    .fluxGlass(Self.cardShape, tint: p.bg.opacity(0.8), fallbackTint: p.bg)
+            }
+        }
+        .frame(maxWidth: 600)
+    }
+
+    // MARK: Hero
+
+    private func hero(compact: Bool, plain: Bool) -> some View {
+        GeometryReader { geo in
+            let chrome = CardLayout.topBar + CardLayout.title + (compact ? 0 : CardLayout.actions)
+            let area = max(geo.size.height - chrome, 40)
+            let modelSize = min(area * 0.88, geo.size.width * 0.52)
+            ZStack(alignment: .top) {
+                HeroArt(vm: vm, modelSize: modelSize, modelCenterY: CardLayout.topBar + area / 2)
+                VStack(spacing: 0) {
+                    HStack {
+                        GlassCircleButton(systemName: "xmark", foreground: plain ? p.text : .white) { close() }
+                        Spacer()
+                        moreMenu(foreground: plain ? p.text : .white)
+                            .opacity(compact ? 0 : 1)
+                            .allowsHitTesting(!compact)
+                    }
+                    .frame(height: 36)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 16)
+                    .padding(.bottom, 8)
+                    Spacer(minLength: 0)
+                    HeroTitle(vm: vm, giftName: collection.giftName, fallback: settings.t("nft_collectible"),
+                              plainText: p.text, plainMuted: p.muted)
+                        .frame(height: 58)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 12)
+                    if !compact {
+                        actionRow(plain: plain)
+                            .frame(height: 58)
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 14)
+                            .transition(.opacity)
+                    }
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+        .clipped()
+    }
+
+    private func actionRow(plain: Bool) -> some View {
         GlassGroup(spacing: 10) {
             HStack(spacing: 10) {
-                GlassActionButton(icon: "arrowshape.turn.up.right.fill", title: settings.t("gift_transfer")) {
+                GlassActionButton(icon: "arrowshape.turn.up.right.fill", title: settings.t("gift_transfer"),
+                                  foreground: plain ? p.text : .white) {
                     showTransfer = true
                 }
                 GlassActionButton(icon: owned.isWorn ? "crown.fill" : "crown",
-                                  title: settings.t(owned.isWorn ? "gift_take_off" : "gift_wear")) {
+                                  title: settings.t(owned.isWorn ? "gift_take_off" : "gift_wear"),
+                                  foreground: plain ? p.text : .white) {
                     toggleWear()
                 }
-                GlassActionButton(icon: "tag.fill", title: settings.t("gift_sell")) {
+                GlassActionButton(icon: "tag.fill", title: settings.t("gift_sell"),
+                                  foreground: plain ? p.text : .white) {
                     confirmSell = true
                 }
             }
@@ -133,7 +189,7 @@ struct GiftCardSheet: View {
         .disabled(!isMine || preparing)
     }
 
-    private var moreMenu: some View {
+    private func moreMenu(foreground: Color) -> some View {
         Menu {
             Button {
                 GiftService(context: context).togglePin(owned)
@@ -157,31 +213,34 @@ struct GiftCardSheet: View {
                 }
             }
         } label: {
-            GlassCircleLabel(systemName: "ellipsis")
+            GlassCircleLabel(systemName: "ellipsis", foreground: foreground)
         }
         .disabled(!isMine || preparing)
     }
 
     // MARK: Details
 
-    private func details(hideChrome: Bool) -> some View {
-        VStack(spacing: 14) {
-            infoTable
-            VStack(spacing: 14) {
-                if isMine {
-                    HStack(spacing: 4) {
-                        Text(settings.t(owned.isHidden ? "gift_hidden_in_profile" : "gift_visible_in_profile"))
-                            .foregroundStyle(p.muted)
-                        Button(settings.t(owned.isHidden ? "gift_show" : "gift_hide")) { toggleHidden() }
-                            .foregroundStyle(p.accent)
+    private func details(compact: Bool) -> some View {
+        VStack(spacing: 12) {
+            infoTable(compact: compact)
+            if !compact {
+                VStack(spacing: 12) {
+                    if isMine {
+                        HStack(spacing: 4) {
+                            Text(settings.t(owned.isHidden ? "gift_hidden_in_profile" : "gift_visible_in_profile"))
+                                .foregroundStyle(p.muted)
+                            Button(settings.t(owned.isHidden ? "gift_show" : "gift_hide")) { toggleHidden() }
+                                .foregroundStyle(p.accent)
+                        }
+                        .font(.roboto(13))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity)
                     }
-                    .font(.roboto(13))
-                    .frame(maxWidth: .infinity)
+                    mainButton
                 }
-                mainButton
+                .transition(.opacity)
             }
-            .opacity(hideChrome ? 0 : 1)
-            .allowsHitTesting(!hideChrome)
             if let errorText {
                 Text(errorText)
                     .font(.roboto(13))
@@ -189,30 +248,36 @@ struct GiftCardSheet: View {
                     .multilineTextAlignment(.center)
             }
         }
-        .animation(.easeInOut(duration: 0.3), value: hideChrome)
+        .padding(.horizontal, 12)
+        .padding(.top, 12)
+        .padding(.bottom, compact ? 14 : 16)
     }
 
-    private var infoTable: some View {
+    private func infoTable(compact: Bool) -> some View {
         let random = settings.t("nft_random")
         return VStack(spacing: 0) {
-            InfoRow(label: settings.t("nft_owner")) { ownerView }
-            divider
+            if !compact {
+                InfoRow(label: settings.t("nft_owner")) { ownerView }
+                divider
+            }
             InfoRow(label: settings.t("nft_model")) { ModelValue(vm: vm, random: random) }
             divider
             InfoRow(label: settings.t("nft_symbol")) { PatternValue(vm: vm, random: random) }
             divider
             InfoRow(label: settings.t("nft_backdrop")) { BackdropValue(vm: vm, random: random) }
             divider
-            InfoRow(label: settings.t("nft_availability")) {
-                Text(availability)
-                    .font(.roboto(15, .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(p.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .frame(maxWidth: .infinity, minHeight: 26, maxHeight: 26, alignment: .leading)
+            if !compact {
+                InfoRow(label: settings.t("nft_availability")) {
+                    Text(availability)
+                        .font(.roboto(15, .medium))
+                        .monospacedDigit()
+                        .foregroundStyle(p.text)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity, minHeight: 26, maxHeight: 26, alignment: .leading)
+                }
+                divider
             }
-            divider
             InfoRow(label: settings.t("nft_value")) {
                 HStack(spacing: 8) {
                     StarAmount(value: valueStars)
@@ -278,19 +343,15 @@ struct GiftCardSheet: View {
             PrimaryButton(title: String(format: settings.t("nft_upgrade_for"), GiftCatalog.upgradePrice)) {
                 startUpgrade()
             }
-            Button(settings.t("nft_ok")) { dismiss() }
-                .font(.roboto(16, .medium))
-                .foregroundStyle(p.accent)
-                .frame(maxWidth: .infinity, minHeight: 40)
         } else {
-            PrimaryButton(title: settings.t("nft_ok")) { dismiss() }
+            PrimaryButton(title: settings.t("nft_ok")) { close() }
         }
     }
 
     // MARK: Actions
 
     /// Roll + save (quick, before anything animates), then decode everything the roulette needs in
-    /// the background, then start the animation.
+    /// the background, then start the animation. The card shrinks to the compact layout at once.
     private func startUpgrade() {
         errorText = nil
         let look: NFTLook
@@ -312,8 +373,8 @@ struct GiftCardSheet: View {
         let collection = collection
         Task {
             await NFTAssets.shared.prepare(collection: collection, result: look)
-            preparing = false
             vm.run(to: look, number: number)
+            preparing = false
         }
     }
 
@@ -338,12 +399,43 @@ struct GiftCardSheet: View {
         let stars = service.sellPrice(owned)
         let target = owned
         let owner = me
-        dismiss()
-        // Delete after the sheet is gone so no view reads a deleted model.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+        close()
+        // Delete after the card is gone so no view reads a deleted model.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
             service.sell(target, owner: owner)
             toasts.show(String(format: settings.t("gift_sold"), stars), .success)
         }
+    }
+}
+
+/// Card heights from the safe-area height. Details are estimated from fixed row heights; the hero
+/// is flexible, so a small estimate error only resizes the hero and never leaves a gap.
+private struct CardLayout {
+    static let topBar: CGFloat = 60      // 16 + 36 + 8
+    static let title: CGFloat = 70       // 58 + 12
+    static let actions: CGFloat = 72     // 58 + 14
+    static let row: CGFloat = 44         // 26 + 2 * 9
+    static let topGap: CGFloat = 24      // keep a strip of the screen visible above the card
+
+    let room: CGFloat
+    let minHero: CGFloat
+    let cardHeight: CGFloat
+    let scrolls: Bool
+
+    init(available: CGFloat, width: CGFloat, compact: Bool, idleUpgrade: Bool, mine: Bool) {
+        room = max(available - 8 - Self.topGap, 320)
+        let rows: CGFloat = compact ? 4 : 6
+        let table = rows * Self.row + rows
+        let extra: CGFloat = compact ? 0 : (12 + (mine ? 18 + 12 : 0) + 50)
+        let details = 12 + table + extra + (compact ? 14 : 16)
+        let chrome = Self.topBar + Self.title + (compact ? 0 : Self.actions)
+        // Smallest model area that still reads well; the largest keeps the card compact on big phones.
+        let minArea: CGFloat = compact ? 150 : 110
+        let maxArea = min(width * 0.6, compact ? 230 : 250)
+        minHero = chrome + minArea
+        let hero = min(max(room - details, minHero), chrome + max(maxArea, minArea))
+        scrolls = minHero + details > room + 0.5
+        cardHeight = min(hero + details, room)
     }
 }
 
@@ -351,10 +443,13 @@ struct GiftCardSheet: View {
 
 private struct HeroArt: View {
     let vm: GiftUpgradeViewModel
+    let modelSize: CGFloat
+    let modelCenterY: CGFloat
 
     var body: some View {
         NFTHero(modelFile: vm.modelFile, backdrop: vm.backdrop, pattern: vm.pattern,
-                animateModel: vm.animateModel, modelScale: 0.46, centerOffset: -42)
+                animateModel: vm.animateModel, modelSize: modelSize, modelCenterY: modelCenterY,
+                plain: vm.isPlain)
     }
 }
 
@@ -362,22 +457,25 @@ private struct HeroTitle: View {
     let vm: GiftUpgradeViewModel
     let giftName: String
     let fallback: String
+    let plainText: Color
+    let plainMuted: Color
 
     var body: some View {
+        let plain = vm.isPlain
         let suffix = vm.phase == .finished ? (vm.number.map { " #" + NFTStats.grouped($0) } ?? "") : ""
         let line = vm.model?.name ?? fallback
         VStack(spacing: 4) {
-            (Text(giftName) + Text(suffix).foregroundStyle(Color.white.opacity(0.55)))
+            (Text(giftName) + Text(suffix).foregroundStyle((plain ? plainText : Color.white).opacity(0.55)))
                 .font(.roboto(26, .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(plain ? plainText : .white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(height: 32)
-            SlotValue(key: line, title: line, color: vm.backdrop.textColor,
+            SlotValue(key: line, title: line, color: plain ? plainMuted : vm.backdrop.textColor,
                       font: .roboto(15, .medium), alignment: .center, height: 22)
                 .frame(maxWidth: 280)
         }
-        .shadow(color: .black.opacity(0.22), radius: 6, y: 1)
+        .shadow(color: .black.opacity(plain ? 0 : 0.22), radius: 6, y: 1)
     }
 }
 
@@ -423,6 +521,7 @@ private struct BackdropValue: View {
     }
 }
 
+/// Result banner at the very top of the screen (inside the safe area), above the compact card.
 private struct UpgradeBanner: View {
     let vm: GiftUpgradeViewModel
     let giftName: String
@@ -432,7 +531,7 @@ private struct UpgradeBanner: View {
         ZStack {
             if vm.showBanner {
                 HStack(spacing: 12) {
-                    NFTThumbImage(file: vm.modelFile, size: 40)
+                    NFTThumbImage(file: vm.modelFile, size: 36)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(String(format: titleFormat, giftName))
                             .font(.roboto(15, .bold))
@@ -443,11 +542,10 @@ private struct UpgradeBanner: View {
                     }
                     Spacer(minLength: 0)
                 }
-                .padding(12)
+                .padding(10)
                 .background(Color(hex: 0x111827, opacity: 0.94),
                             in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .padding(.horizontal, 16)
-                .padding(.top, 70)
+                .padding(.horizontal, 12)
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
@@ -481,11 +579,11 @@ private struct InfoRow<Value: View>: View {
             Text(label)
                 .font(.roboto(14))
                 .foregroundStyle(p.muted)
-                .frame(width: 104, alignment: .leading)
+                .frame(width: 100, alignment: .leading)
             value
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 11)
+        .padding(.vertical, 9)
     }
 }
 

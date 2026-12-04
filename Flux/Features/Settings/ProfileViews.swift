@@ -60,7 +60,7 @@ struct MyProfileView: View {
                 GiftGrid(gifts: Array(visible.prefix(9)), me: me)
             }
         }
-        .sheet(item: $opened) { owned in GiftDetailSheet(owned: owned, me: me) }
+        .floatingCover(item: $opened) { owned in GiftDetailSheet(owned: owned, me: me) }
     }
 }
 

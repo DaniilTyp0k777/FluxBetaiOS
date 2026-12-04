@@ -18,6 +18,8 @@ final class GiftUpgradeViewModel {
     /// Backdrop the confetti is coloured from; set when the backdrop lands, seconds before the burst.
     private(set) var confettiBackdrop: NFTBackdrop?
     var showBanner = false
+    /// Compact upgrade window: from the start of the roulette until the result banner has gone.
+    private(set) var compact = false
 
     private let catalog: NFTCollection
     private let feedback = RouletteFeedback()
@@ -45,6 +47,7 @@ final class GiftUpgradeViewModel {
     func cancel() {
         runner?.cancel()
         runner = nil
+        compact = false
     }
 
     var isSpinning: Bool { phase == .model || phase == .backdrop || phase == .pattern }
@@ -53,6 +56,8 @@ final class GiftUpgradeViewModel {
     var animateModel: Bool { phase != .model }
     var backdropRevealed: Bool { phase == .backdrop || phase == .pattern || phase == .finished }
     var patternRevealed: Bool { phase == .pattern || phase == .finished }
+    /// Not upgraded and not spinning: plain model, no backdrop or pattern (as in Telegram).
+    var isPlain: Bool { phase == .idle }
 
     /// Step delays: quick at first, growing toward the stop.
     static func intervals(count: Int, from: Double, to: Double) -> [Double] {
@@ -83,8 +88,11 @@ final class GiftUpgradeViewModel {
     private func animate(to result: NFTLook, number: Int) async {
         feedback.prepare()
 
-        // 1. Model.
-        withAnimation(.easeInOut(duration: 0.25)) { phase = .model }
+        // 1. Model. The window shrinks to the compact upgrade layout first.
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) {
+            compact = true
+            phase = .model
+        }
         let modelSteps = Self.intervals(count: 12, from: 0.22, to: 0.85)
         for (i, dt) in modelSteps.enumerated() {
             if Task.isCancelled { return }
@@ -119,23 +127,32 @@ final class GiftUpgradeViewModel {
             let next = last ? result.pattern
                 : catalog.randomPattern(excluding: [pattern.name, result.pattern.name])
             withAnimation(last ? Self.landing : Self.fade(dt)) { pattern = next }
-            if last { feedback.stop() } else { feedback.tick(Double(i) / Double(patternSteps.count)) }
+            if last {
+                // Fireworks start the moment the last symbol stops, before the result card shows.
+                feedback.stop()
+                confetti += 1
+                feedback.success()
+            } else {
+                feedback.tick(Double(i) / Double(patternSteps.count))
+            }
             await pause(last ? 0.7 : dt)
         }
 
-        // 4. Reveal: GPU confetti, number, then the banner a beat later.
+        // 4. Reveal: number, card expands back, banner.
         if Task.isCancelled { return }
-        confetti += 1
-        feedback.success()
-        withAnimation(.easeInOut(duration: 0.35)) {
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) {
             self.number = number
             phase = .finished
         }
         await pause(0.4)
         if Task.isCancelled { return }
         withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) { showBanner = true }
-        await pause(3.2)
+        await pause(2.6)
         if Task.isCancelled { return }
         withAnimation(.easeInOut(duration: 0.3)) { showBanner = false }
+        await pause(0.2)
+        if Task.isCancelled { return }
+        // Expand back to the full card; Transfer / Wear / Sell return.
+        withAnimation(.spring(response: 0.55, dampingFraction: 0.86)) { compact = false }
     }
 }

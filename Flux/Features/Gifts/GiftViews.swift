@@ -298,7 +298,12 @@ struct GiftGrid: View {
                 if let def = GiftCatalog.find(owned.catalogID) {
                     Button { opened = owned } label: {
                         VStack(spacing: 4) {
-                            GiftArtwork(gift: def, nft: owned.nftLook, size: 56)
+                            if owned.isNFT {
+                                GiftArtwork(gift: def, nft: owned.nftLook, size: 56)
+                            } else {
+                                // Not upgraded yet: just the transparent model, no tile (as in Telegram).
+                                NFTThumbImage(file: owned.modelFile, size: 56)
+                            }
                             Text(owned.senderName).font(.roboto(11)).foregroundStyle(p.muted).lineLimit(1)
                         }
                         .frame(maxWidth: .infinity)
@@ -314,7 +319,7 @@ struct GiftGrid: View {
                 }
             }
         }
-        .sheet(item: $opened) { owned in GiftDetailSheet(owned: owned, me: me) }
+        .floatingCover(item: $opened) { owned in GiftDetailSheet(owned: owned, me: me) }
     }
 }
 

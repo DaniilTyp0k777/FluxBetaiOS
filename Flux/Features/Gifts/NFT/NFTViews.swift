@@ -69,8 +69,9 @@ struct NFTModelLayer: View {
     }
 }
 
-/// Backdrop + pattern + model. Model changes slide in from the top and leave downward at a
-/// constant size; backdrop and pattern cross-fade.
+/// Backdrop + pattern + model. Every layer changes in place by cross-fading; the model keeps one
+/// size and position. `modelSize` / `modelCenterY` (points from the top) pin the model exactly;
+/// `plain` hides backdrop and pattern (a gift that is not upgraded yet).
 struct NFTHero: View {
     let modelFile: String
     let backdrop: NFTBackdrop
@@ -79,19 +80,29 @@ struct NFTHero: View {
     var modelScale: CGFloat = 0.56
     /// Vertical offset of the model (and the pattern rings / gradient center) from the middle.
     var centerOffset: CGFloat = 0
+    var modelSize: CGFloat? = nil
+    var modelCenterY: CGFloat? = nil
+    var plain: Bool = false
+    var plainColor: Color = .clear
 
     var body: some View {
         GeometryReader { geo in
             let side = min(geo.size.width, geo.size.height)
-            let modelSide = side * modelScale
-            let unitY = 0.5 + centerOffset / max(geo.size.height, 1)
+            let modelSide = modelSize ?? side * modelScale
+            let offset = modelCenterY.map { $0 - geo.size.height / 2 } ?? centerOffset
+            let unitY = 0.5 + offset / max(geo.size.height, 1)
             ZStack {
-                NFTBackdropView(backdrop: backdrop, center: UnitPoint(x: 0.5, y: unitY))
-                    .id("bd-" + backdrop.name)
-                    .transition(.opacity)
-                NFTPatternView(pattern: pattern, color: backdrop.patternColor, centerOffset: centerOffset)
-                    .id("pt-" + pattern.name + "-" + backdrop.name)
-                    .transition(.opacity)
+                if plain {
+                    Rectangle().fill(plainColor)
+                        .transition(.opacity)
+                } else {
+                    NFTBackdropView(backdrop: backdrop, center: UnitPoint(x: 0.5, y: unitY))
+                        .id("bd-" + backdrop.name)
+                        .transition(.opacity)
+                    NFTPatternView(pattern: pattern, color: backdrop.patternColor, centerOffset: offset)
+                        .id("pt-" + pattern.name + "-" + backdrop.name)
+                        .transition(.opacity)
+                }
                 ZStack {
                     NFTModelLayer(file: modelFile, animated: animateModel)
                         .frame(width: modelSide, height: modelSide)
@@ -99,7 +110,7 @@ struct NFTHero: View {
                         .transition(.opacity)
                 }
                 .frame(width: modelSide, height: modelSide)
-                .offset(y: centerOffset)
+                .offset(y: offset)
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
@@ -419,7 +430,7 @@ final class ConfettiEmitterView: UIView {
                 cell.contents = image
                 cell.color = color.cgColor
                 cell.birthRate = 32
-                cell.lifetime = 3.2
+                cell.lifetime = 2.6
                 cell.velocity = height * 1.55
                 cell.velocityRange = height * 0.3
                 cell.emissionLongitude = -.pi / 2
@@ -429,7 +440,7 @@ final class ConfettiEmitterView: UIView {
                 cell.spinRange = 9
                 cell.scale = 1 / screenScale
                 cell.scaleRange = 0.35 / screenScale
-                cell.alphaSpeed = -0.22
+                cell.alphaSpeed = -0.3
                 cells.append(cell)
             }
         }

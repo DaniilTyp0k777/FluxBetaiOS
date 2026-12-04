@@ -102,6 +102,7 @@ struct GlassCircleButton: View {
 struct GlassActionButton: View {
     let icon: String
     let title: String
+    var foreground: Color = .white
     var action: () -> Void
 
     var body: some View {
@@ -118,7 +119,7 @@ struct GlassActionButton: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(foreground)
             .frame(maxWidth: .infinity)
             .frame(height: 58)
             .fluxGlass(RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true,
