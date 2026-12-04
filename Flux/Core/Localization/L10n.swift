@@ -252,7 +252,7 @@ enum L10n {
         "nft_availability": ["Availability", "Наличие", "Наявність"],
         "nft_issued_fmt": ["%@/%@ issued", "%@/%@ выпущено", "%@/%@ випущено"],
         "nft_more": ["more", "подробнее", "детальніше"],
-        "nft_value_info": ["Estimated on this device from the gift price and the rarity of its model, backdrop and symbol.", "Оценка считается на устройстве: цена подарка и редкость модели, фона и узора.", "Оцінка рахується на пристрої: ціна подарунка та рідкість моделі, фону й візерунка."],
+        "nft_value_info": ["Estimated in stars from the gift price and the rarity of its model, backdrop and symbol.", "Оценка в звёздах: цена подарка и редкость модели, фона и узора.", "Оцінка в зірках: ціна подарунка та рідкість моделі, фону й візерунка."],
         "nft_ok": ["OK", "OK", "OK"],
         "gifts_all": ["All", "Все", "Усі"],
         "gift_collection_models": ["Models in this collection", "Модели коллекции", "Моделі колекції"],

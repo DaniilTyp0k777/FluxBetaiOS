@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import ImageIO
 import Lottie
 
 // One mechanism for every collectible gift collection. Each collection is a bundled JSON built
@@ -341,17 +342,15 @@ final class NFTAssets {
 }
 
 /// Supply and value are not published by cdn/api.changes.tg, so they are generated locally
-/// on upgrade and stored with the gift.
+/// on upgrade and stored with the gift. Value is in stars only.
 enum NFTStats {
-    static let uahPerStar = 0.55
-
-    static func value(for look: NFTLook, basePriceStars: Int) -> Double {
-        let base = Double(basePriceStars) * uahPerStar
+    /// Estimated value in stars: gift price + upgrade, scaled by the rarity of model, backdrop and symbol.
+    static func valueStars(for look: NFTLook, basePriceStars: Int) -> Int {
         let boost = 30.0 / Double(max(look.model.rarityPermille, 1)) * 0.6
             + 20.0 / Double(max(look.backdrop.rarityPermille, 1)) * 0.25
             + 5.0 / Double(max(look.pattern.rarityPermille, 1)) * 0.15
-        let value = base * min(boost, 6) * Double.random(in: 0.9...1.15)
-        return (value * 100).rounded() / 100
+        let value = Double(basePriceStars) * min(boost, 6) * Double.random(in: 0.9...1.15)
+        return max(25, Int((value / 25).rounded()) * 25)
     }
 
     private static let groupFormatter: NumberFormatter = {
@@ -363,24 +362,28 @@ enum NFTStats {
         return f
     }()
 
-    private static let moneyFormatter: NumberFormatter = {
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        f.groupingSeparator = "\u{00A0}"
-        f.decimalSeparator = ","
-        f.usesGroupingSeparator = true
-        f.minimumFractionDigits = 2
-        f.maximumFractionDigits = 2
-        return f
-    }()
-
     static func grouped(_ value: Int) -> String {
         groupFormatter.string(from: NSNumber(value: value)) ?? "\(value)"
     }
+}
 
-    static func uah(_ value: Double) -> String {
-        "~" + (moneyFormatter.string(from: NSNumber(value: value)) ?? String(format: "%.2f", value)) + "\u{00A0}₴"
+/// Ring layout of pattern symbols, shared by the live Canvas and the pre-rendered previews.
+enum NFTPatternLayout {
+    struct Ring {
+        let radius: CGFloat
+        let count: Int
+        let size: CGFloat
+        let alpha: Double
+        let phase: Double
     }
+
+    static let rings: [Ring] = [
+        Ring(radius: 0.36, count: 8, size: 0.085, alpha: 0.5, phase: 0.39),
+        Ring(radius: 0.48, count: 12, size: 0.07, alpha: 0.38, phase: 0),
+        Ring(radius: 0.60, count: 16, size: 0.06, alpha: 0.28, phase: 0.2),
+        Ring(radius: 0.74, count: 20, size: 0.055, alpha: 0.2, phase: 0),
+        Ring(radius: 0.90, count: 24, size: 0.05, alpha: 0.14, phase: 0.13),
+    ]
 }
 
 extension OwnedGift {
@@ -398,5 +401,144 @@ extension OwnedGift {
     var isHidden: Bool {
         get { hiddenFlag ?? false }
         set { hiddenFlag = newValue }
+    }
+}
+
+// MARK: - Off-main previews, downsampled thumbnails, roulette preparation
+
+extension NFTAssets {
+    private static let renderQueue = DispatchQueue(label: "flux.nft.render", qos: .userInitiated,
+                                                   attributes: .concurrent)
+    private static let previewCache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 300
+        return cache
+    }()
+    private static let pendingLock = NSLock()
+    private static var pending: [String: [CheckedContinuation<UIImage?, Never>]] = [:]
+
+    static func previewKey(modelFile: String, backdrop: NFTBackdrop, pattern: NFTPattern, size: CGFloat) -> String {
+        "tile|\(modelFile)|\(backdrop.name)|\(pattern.atlas.file)#\(pattern.index)|\(Int(size.rounded()))"
+    }
+
+    static func thumbKey(file: String, points: CGFloat, scale: CGFloat) -> String {
+        "thumb|\(file)|\(Int((points * scale).rounded()))"
+    }
+
+    func cachedImage(_ key: String) -> UIImage? {
+        Self.previewCache.object(forKey: key as NSString)
+    }
+
+    /// Runs `work` once per key on a background queue; concurrent callers share the result.
+    private func load(_ key: String, work: @escaping () -> UIImage?) async -> UIImage? {
+        if let cached = cachedImage(key) { return cached }
+        return await withCheckedContinuation { (continuation: CheckedContinuation<UIImage?, Never>) in
+            Self.pendingLock.lock()
+            if Self.pending[key] != nil {
+                Self.pending[key]?.append(continuation)
+                Self.pendingLock.unlock()
+                return
+            }
+            Self.pending[key] = [continuation]
+            Self.pendingLock.unlock()
+            Self.renderQueue.async {
+                let image = work()
+                if let image { Self.previewCache.setObject(image, forKey: key as NSString) }
+                Self.pendingLock.lock()
+                let waiters = Self.pending.removeValue(forKey: key) ?? []
+                Self.pendingLock.unlock()
+                for waiter in waiters { waiter.resume(returning: image) }
+            }
+        }
+    }
+
+    /// Static gift tile (backdrop + pattern + model) rendered once at the exact display size.
+    func preview(modelFile: String, backdrop: NFTBackdrop, pattern: NFTPattern, size: CGFloat,
+                 scale: CGFloat) async -> UIImage? {
+        let key = Self.previewKey(modelFile: modelFile, backdrop: backdrop, pattern: pattern, size: size)
+        return await load(key) { [self] in
+            renderTile(modelFile: modelFile, backdrop: backdrop, pattern: pattern, size: size, scale: scale)
+        }
+    }
+
+    /// Model PNG downsampled with ImageIO to the display size (no full-size decode).
+    func smallThumbnail(_ file: String, points: CGFloat, scale: CGFloat) async -> UIImage? {
+        let pixels = Int((points * scale).rounded())
+        return await load(Self.thumbKey(file: file, points: points, scale: scale)) { [self] in
+            downsample(file, maxPixel: pixels)
+        }
+    }
+
+    private func downsample(_ file: String, maxPixel: Int) -> UIImage? {
+        guard maxPixel > 0, let data = resourceData(file, ext: "png"),
+              let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel,
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return UIImage(cgImage: image)
+    }
+
+    private func renderTile(modelFile: String, backdrop: NFTBackdrop, pattern: NFTPattern, size: CGFloat,
+                            scale: CGFloat) -> UIImage? {
+        guard size > 0 else { return nil }
+        let modelSide = size * 0.68
+        let model = downsample(modelFile, maxPixel: Int((modelSide * scale).rounded()))
+        let symbol = patternImage(pattern)?.withTintColor(Self.uiColor(backdrop.pattern), renderingMode: .alwaysOriginal)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = scale
+        format.opaque = false
+        let bounds = CGRect(x: 0, y: 0, width: size, height: size)
+        return UIGraphicsImageRenderer(bounds: bounds, format: format).image { context in
+            let cg = context.cgContext
+            UIBezierPath(roundedRect: bounds, cornerRadius: size * 0.22).addClip()
+            let colors = [Self.uiColor(backdrop.center).cgColor, Self.uiColor(backdrop.edge).cgColor] as CFArray
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
+                let center = CGPoint(x: size / 2, y: size / 2)
+                cg.drawRadialGradient(gradient, startCenter: center, startRadius: 0, endCenter: center,
+                                      endRadius: size * 0.7, options: [.drawsAfterEndLocation])
+            }
+            if let symbol {
+                for ring in NFTPatternLayout.rings {
+                    let d = ring.size * size
+                    for i in 0..<ring.count {
+                        let angle = Double(i) / Double(ring.count) * 2 * Double.pi + ring.phase
+                        let x = size / 2 + CGFloat(cos(angle)) * ring.radius * size
+                        let y = size / 2 + CGFloat(sin(angle)) * ring.radius * size
+                        symbol.draw(in: CGRect(x: x - d / 2, y: y - d / 2, width: d, height: d),
+                                    blendMode: .normal, alpha: CGFloat(ring.alpha))
+                    }
+                }
+            }
+            if let model {
+                model.draw(in: CGRect(x: (size - modelSide) / 2, y: (size - modelSide) / 2,
+                                      width: modelSide, height: modelSide))
+            }
+        }
+    }
+
+    /// Decodes every model and pattern the roulette can show plus the result's animation, off the
+    /// main thread. The upgrade animation starts only after this returns.
+    func prepare(collection: NFTCollection, result: NFTLook) async {
+        let files = collection.models.map(\.file)
+        let patterns = collection.patterns
+        let resultFile = result.model.file
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global(qos: .userInitiated).async { [self] in
+                for file in files { _ = thumbnail(file) }
+                for pattern in patterns { _ = patternImage(pattern) }
+                _ = animation(resultFile)
+                continuation.resume()
+            }
+        }
+    }
+
+    static func uiColor(_ hex: String) -> UIColor {
+        let value = UInt32(hex.dropFirst(), radix: 16) ?? 0
+        return UIColor(red: CGFloat((value >> 16) & 0xFF) / 255, green: CGFloat((value >> 8) & 0xFF) / 255,
+                       blue: CGFloat(value & 0xFF) / 255, alpha: 1)
     }
 }

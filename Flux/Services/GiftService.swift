@@ -89,14 +89,14 @@ struct GiftService {
 
     private func applyStats(_ owned: OwnedGift, look: NFTLook, def: GiftDefinition) {
         let supply = owned.collection.config.supply
-        owned.nftTotal = supply
-        owned.nftIssued = Int.random(in: (supply * 92 / 100)...(supply - 8))
-        owned.nftValue = NFTStats.value(for: look, basePriceStars: def.price + GiftCatalog.upgradePrice)
+        if owned.nftTotal == nil { owned.nftTotal = supply }
+        if owned.nftIssued == nil { owned.nftIssued = Int.random(in: (supply * 92 / 100)...(supply - 8)) }
+        owned.nftValueStars = NFTStats.valueStars(for: look, basePriceStars: def.price + GiftCatalog.upgradePrice)
     }
 
     /// Fills supply/value for gifts upgraded before these fields existed.
     func ensureStats(_ owned: OwnedGift) {
-        guard owned.nftValue == nil, let look = owned.nftLook, let def = GiftCatalog.find(owned.catalogID) else { return }
+        guard owned.nftValueStars == nil, let look = owned.nftLook, let def = GiftCatalog.find(owned.catalogID) else { return }
         applyStats(owned, look: look, def: def)
         try? context.save()
     }
@@ -117,7 +117,7 @@ struct GiftService {
 
     func sellPrice(_ owned: OwnedGift) -> Int {
         guard let def = GiftCatalog.find(owned.catalogID) else { return 0 }
-        if let value = owned.nftValue { return max(1, Int(value / NFTStats.uahPerStar)) }
+        if let value = owned.nftValueStars { return max(1, value) }
         return max(1, def.price * 85 / 100)
     }
 

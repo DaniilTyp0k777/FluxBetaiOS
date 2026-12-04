@@ -21,22 +21,6 @@ struct NFTPatternView: View {
     let color: Color
     var centerOffset: CGFloat = 0
 
-    private struct Ring {
-        let radius: CGFloat
-        let count: Int
-        let size: CGFloat
-        let alpha: Double
-        let phase: Double
-    }
-
-    private static let rings: [Ring] = [
-        Ring(radius: 0.36, count: 8, size: 0.085, alpha: 0.5, phase: 0.39),
-        Ring(radius: 0.48, count: 12, size: 0.07, alpha: 0.38, phase: 0),
-        Ring(radius: 0.60, count: 16, size: 0.06, alpha: 0.28, phase: 0.2),
-        Ring(radius: 0.74, count: 20, size: 0.055, alpha: 0.2, phase: 0),
-        Ring(radius: 0.90, count: 24, size: 0.05, alpha: 0.14, phase: 0.13),
-    ]
-
     var body: some View {
         let image = NFTAssets.shared.patternImage(pattern)
         Canvas { ctx, size in
@@ -45,7 +29,7 @@ struct NFTPatternView: View {
             symbol.shading = .color(color)
             let side = min(size.width, size.height)
             let center = CGPoint(x: size.width / 2, y: size.height / 2 + centerOffset)
-            for ring in Self.rings {
+            for ring in NFTPatternLayout.rings {
                 let d = ring.size * side
                 for i in 0..<ring.count {
                     let angle = Double(i) / Double(ring.count) * 2 * .pi + ring.phase
@@ -100,7 +84,6 @@ struct NFTHero: View {
         GeometryReader { geo in
             let side = min(geo.size.width, geo.size.height)
             let modelSide = side * modelScale
-            let travel = modelSide * 0.6
             let unitY = 0.5 + centerOffset / max(geo.size.height, 1)
             ZStack {
                 NFTBackdropView(backdrop: backdrop, center: UnitPoint(x: 0.5, y: unitY))
@@ -113,9 +96,7 @@ struct NFTHero: View {
                     NFTModelLayer(file: modelFile, animated: animateModel)
                         .frame(width: modelSide, height: modelSide)
                         .id("m-" + modelFile)
-                        .transition(.asymmetric(
-                            insertion: .offset(y: -travel).combined(with: .opacity),
-                            removal: .offset(y: travel).combined(with: .opacity)))
+                        .transition(.opacity)
                 }
                 .frame(width: modelSide, height: modelSide)
                 .offset(y: centerOffset)
@@ -212,13 +193,15 @@ final class LottieHostView: UIView {
     }
 }
 
-// MARK: - Slot-machine text
+// MARK: - Slot text
 
-/// New value slides in from the top, the old one leaves downward (same motion as the models).
+/// Value that changes in place: old and new text cross-fade inside a fixed-height, clipped line.
+/// The rarity badge has a fixed width and only fades, so neighbouring rows never move.
 struct SlotValue: View {
     let key: String
     let title: String
     var rarity: String? = nil
+    var showsRarity: Bool = true
     var muted: Bool = false
     var color: Color? = nil
     var font: Font = .roboto(15, .medium)
@@ -227,29 +210,124 @@ struct SlotValue: View {
     @Environment(\.palette) private var p
 
     var body: some View {
-        ZStack(alignment: alignment) {
-            HStack(spacing: 6) {
+        HStack(spacing: 6) {
+            ZStack(alignment: alignment) {
                 Text(title)
                     .font(font)
                     .foregroundStyle(color ?? (muted ? p.muted : p.text))
                     .lineLimit(1)
-                if let rarity {
-                    Text(rarity)
-                        .font(.roboto(11, .medium))
-                        .foregroundStyle(p.accent)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(p.accent.opacity(0.16), in: Capsule())
-                        .transition(.opacity)
-                }
+                    .truncationMode(.tail)
+                    .id(key)
+                    .transition(.opacity)
             }
-            .id(key)
-            .transition(.asymmetric(
-                insertion: .move(edge: .top).combined(with: .opacity),
-                removal: .move(edge: .bottom).combined(with: .opacity)))
+            .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: alignment)
+            .clipped()
+            if let rarity {
+                Text(rarity)
+                    .font(.roboto(11, .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(p.accent)
+                    .lineLimit(1)
+                    .frame(width: 46, height: 20)
+                    .background(p.accent.opacity(0.16), in: Capsule())
+                    .opacity(showsRarity ? 1 : 0)
+            }
         }
-        .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: alignment)
-        .clipped()
+        .frame(height: height)
+    }
+}
+
+/// Star amount, e.g. "★ 4 125" with the SF star glyph.
+struct StarAmount: View {
+    let value: Int
+    var font: Font = .roboto(15, .medium)
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "star.fill")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Tokens.Brand.gold)
+            Text(NFTStats.grouped(value))
+                .font(font)
+                .monospacedDigit()
+                .foregroundStyle(p.text)
+        }
+    }
+}
+
+// MARK: - Static previews (catalog, chat, grids)
+
+/// Pre-rendered gift tile: one bitmap made off the main thread at the display size and cached.
+/// Shows a flat backdrop colour until the bitmap is ready.
+struct NFTPreviewTile: View {
+    let modelFile: String
+    let backdrop: NFTBackdrop
+    let pattern: NFTPattern
+    let size: CGFloat
+    @Environment(\.displayScale) private var scale
+    @State private var loaded: LoadedImage?
+
+    private var key: String {
+        NFTAssets.previewKey(modelFile: modelFile, backdrop: backdrop, pattern: pattern, size: size)
+    }
+
+    var body: some View {
+        let shown = (loaded?.key == key ? loaded?.image : nil) ?? NFTAssets.shared.cachedImage(key)
+        ZStack {
+            if let shown {
+                Image(uiImage: shown)
+                    .resizable()
+                    .interpolation(.medium)
+            } else {
+                RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
+                    .fill(backdrop.edgeColor.opacity(0.7))
+            }
+        }
+        .frame(width: size, height: size)
+        .task(id: key) {
+            guard NFTAssets.shared.cachedImage(key) == nil else { return }
+            let requested = key
+            if let image = await NFTAssets.shared.preview(modelFile: modelFile, backdrop: backdrop, pattern: pattern,
+                                                           size: size, scale: scale) {
+                loaded = LoadedImage(key: requested, image: image)
+            }
+        }
+    }
+}
+
+struct LoadedImage {
+    let key: String
+    let image: UIImage
+}
+
+/// Transparent model image downsampled to its display size off the main thread.
+struct NFTThumbImage: View {
+    let file: String
+    let size: CGFloat
+    @Environment(\.displayScale) private var scale
+    @State private var loaded: LoadedImage?
+
+    private var key: String { NFTAssets.thumbKey(file: file, points: size, scale: scale) }
+
+    var body: some View {
+        let shown = (loaded?.key == key ? loaded?.image : nil) ?? NFTAssets.shared.cachedImage(key)
+        ZStack {
+            if let shown {
+                Image(uiImage: shown)
+                    .resizable()
+                    .interpolation(.medium)
+                    .scaledToFit()
+            }
+        }
+        .frame(width: size, height: size)
+        .task(id: key) {
+            guard NFTAssets.shared.cachedImage(key) == nil else { return }
+            let requested = key
+            if let image = await NFTAssets.shared.smallThumbnail(file, points: size, scale: scale) {
+                loaded = LoadedImage(key: requested, image: image)
+            }
+        }
     }
 }
 

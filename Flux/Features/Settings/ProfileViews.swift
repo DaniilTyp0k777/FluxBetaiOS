@@ -19,7 +19,7 @@ struct MyProfileView: View {
     var body: some View {
         let visible = gifts.filter { !$0.isHidden }
         let pinned = visible.filter(\.isPinned)
-        let orbitGifts = pinned.isEmpty ? Array(visible.filter(\.isNFT).prefix(6)) : pinned
+        let orbitGifts = Array((pinned.isEmpty ? visible.filter(\.isNFT) : pinned).prefix(8))
         let worn = visible.first { $0.isWorn }
         VStack(spacing: 14) {
             ZStack {
@@ -32,12 +32,9 @@ struct MyProfileView: View {
                 Text(me.name)
                     .font(.roboto(22, .bold, relativeTo: .title2))
                     .foregroundStyle(p.text)
-                if let worn, let look = worn.nftLook, let image = NFTAssets.shared.thumbnail(look.model.file) {
+                if let worn, let look = worn.nftLook {
                     Button { opened = worn } label: {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 26, height: 26)
+                        NFTThumbImage(file: look.model.file, size: 26)
                     }
                     .buttonStyle(PressableStyle())
                 }

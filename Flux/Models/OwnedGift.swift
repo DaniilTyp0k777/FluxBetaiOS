@@ -24,7 +24,8 @@ final class OwnedGift {
     // Locally generated stats (cdn/api have no supply or value data) and profile flags.
     var nftIssued: Int? = nil
     var nftTotal: Int? = nil
-    var nftValue: Double? = nil
+    var nftValue: Double? = nil // legacy, unused
+    var nftValueStars: Int? = nil
     var wornFlag: Bool? = nil
     var hiddenFlag: Bool? = nil
 

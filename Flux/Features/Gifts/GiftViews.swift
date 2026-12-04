@@ -22,8 +22,10 @@ struct GiftShopView: View {
             }
             tabs
             ScrollView {
+                LazyVStack(spacing: 0) {
                 if let tab, let gift = GiftCatalog.find(tab) {
                     CollectionShowcase(gift: gift) { selected = gift }
+                        .id(gift.id)
                         .padding(16)
                 } else {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 2), spacing: 10) {
@@ -37,6 +39,7 @@ struct GiftShopView: View {
                     }
                     .padding(16)
                 }
+                }
             }
         }
         .background(p.bg.ignoresSafeArea())
@@ -47,16 +50,14 @@ struct GiftShopView: View {
 
     private var tabs: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            GlassGroup(spacing: 6) {
-                HStack(spacing: 6) {
-                    tabButton(id: nil, title: settings.t("gifts_all"))
-                    ForEach(GiftCatalog.all) { gift in
-                        tabButton(id: gift.id, title: gift.title)
-                    }
+            HStack(spacing: 6) {
+                tabButton(id: nil, title: settings.t("gifts_all"))
+                ForEach(GiftCatalog.all) { gift in
+                    tabButton(id: gift.id, title: gift.title)
                 }
-                .padding(.horizontal, 15)
-                .padding(.vertical, 8)
             }
+            .padding(.horizontal, 15)
+            .padding(.vertical, 8)
         }
         .background(p.surface)
         .overlay(alignment: .bottom) { Rectangle().fill(p.border).frame(height: 1) }
@@ -66,15 +67,16 @@ struct GiftShopView: View {
         let active = tab == id
         return Button {
             Haptics.selection()
-            withAnimation(settings.spring) { tab = id }
+            tab = id
         } label: {
             Text(title)
                 .font(.roboto(13, .medium, relativeTo: .subheadline))
                 .foregroundStyle(active ? Color.white : p.muted)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
-                .fluxGlass(Capsule(), tint: active ? p.accent : nil, interactive: true,
-                           fallbackTint: active ? p.accent : Color.clear)
+                .background(Capsule().fill(active ? p.accent : p.surface2))
+                .overlay(Capsule().stroke(active ? Color.clear : p.border, lineWidth: 1))
+                .animation(.easeOut(duration: 0.15), value: active)
         }
         .buttonStyle(.plain)
     }
@@ -145,7 +147,7 @@ private struct CollectionShowcase: View {
         let collection = NFTCollections.collection(for: gift.id) ?? NFTCollections.fallback
         let left = GiftStock.remaining(gift)
         VStack(spacing: 14) {
-            GiftArtwork(gift: gift, size: 200)
+            GiftArtwork(gift: gift, size: 200, animated: true)
             Text(gift.title)
                 .font(.roboto(22, .bold))
                 .foregroundStyle(p.text)
@@ -167,13 +169,7 @@ private struct CollectionShowcase: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
                 ForEach(collection.models) { model in
                     VStack(spacing: 2) {
-                        if let image = NFTAssets.shared.thumbnail(model.file) {
-                            Image(uiImage: image)
-                                .resizable()
-                                .interpolation(.medium)
-                                .scaledToFit()
-                                .frame(width: 56, height: 56)
-                        }
+                        NFTThumbImage(file: model.file, size: 56)
                         Text(model.name)
                             .font(.roboto(10))
                             .foregroundStyle(p.text)
@@ -211,7 +207,7 @@ private struct SendGiftSheet: View {
             SheetHeader(title: gift.title, cancel: settings.t("cancel")) { dismiss() }
             ScrollView {
                 VStack(spacing: 12) {
-                    GiftArtwork(gift: gift, size: 110)
+                    GiftArtwork(gift: gift, size: 110, animated: true)
                         .padding(.top, 10)
                     HStack(spacing: 4) {
                         Image(systemName: "star.fill").foregroundStyle(Tokens.Brand.gold)
