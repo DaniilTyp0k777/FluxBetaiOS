@@ -10,33 +10,42 @@ struct FluxHeader<Leading: View, Trailing: View>: View {
 
     @Environment(\.palette) private var p
 
+    /// Glass header: round back button, centred title capsule, trailing actions.
     var body: some View {
-        HStack(spacing: 10) {
-            if let onBack {
-                HeaderIconButton(systemName: "chevron.left", label: "Back", action: onBack)
-                    .foregroundStyle(p.text)
-            }
-            leading()
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.roboto(16, .medium, relativeTo: .headline))
-                    .foregroundStyle(p.text)
-                    .lineLimit(1)
-                if let subtitle, !subtitle.isEmpty {
-                    Text(subtitle)
-                        .font(.roboto(12, relativeTo: .caption))
-                        .foregroundStyle(p.muted)
+        GlassGroup(spacing: 8) {
+            ZStack {
+                VStack(spacing: 1) {
+                    Text(title)
+                        .font(.roboto(16, .bold, relativeTo: .headline))
+                        .foregroundStyle(p.text)
                         .lineLimit(1)
+                    if let subtitle, !subtitle.isEmpty {
+                        Text(subtitle)
+                            .font(.roboto(12, relativeTo: .caption))
+                            .foregroundStyle(p.muted)
+                            .lineLimit(1)
+                    }
+                }
+                .padding(.horizontal, 18)
+                .frame(minHeight: 40)
+                .fluxGlass(Capsule(), fallbackTint: p.glassFill)
+                .padding(.horizontal, 64)
+
+                HStack(spacing: 8) {
+                    if let onBack {
+                        HeaderIconButton(systemName: "chevron.left", label: "Back", action: onBack)
+                            .foregroundStyle(p.text)
+                    }
+                    leading()
+                    Spacer(minLength: 0)
+                    trailing()
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            trailing()
         }
-        .padding(.leading, onBack == nil ? 18 : 6)
-        .padding(.trailing, 8)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
         .frame(minHeight: Tokens.Size.headerHeight)
-        .background(p.surface)
-        .overlay(alignment: .bottom) { Rectangle().fill(p.border).frame(height: 1) }
+        .background(p.bg.ignoresSafeArea(edges: .top))
     }
 }
 
@@ -57,14 +66,15 @@ struct HeaderIconButton: View {
     let systemName: String
     let label: String
     var action: () -> Void
+    @Environment(\.palette) private var p
 
     var body: some View {
         Button(action: { Haptics.selection(); action() }) {
             Image(systemName: systemName)
-                .font(.system(size: 19, weight: .regular))
-                .frame(width: Tokens.Size.headerAction, height: Tokens.Size.headerAction)
-                .fluxGlass(Circle(), interactive: true, fallbackTint: Color.clear)
-                .contentShape(Rectangle().inset(by: -4))
+                .font(.system(size: 17, weight: .semibold))
+                .frame(width: 44, height: 44)
+                .fluxGlass(Circle(), interactive: true, fallbackTint: p.glassFill)
+                .contentShape(Circle())
         }
         .buttonStyle(PressableStyle())
         .accessibilityLabel(label)

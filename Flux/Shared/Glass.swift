@@ -17,6 +17,7 @@ private func fluxGlassStyle(tint: Color?, interactive: Bool) -> Glass {
 struct MaterialGlass<S: Shape>: ViewModifier {
     let shape: S
     let tint: Color?
+    @Environment(\.palette) private var p
 
     func body(content: Content) -> some View {
         content
@@ -26,7 +27,7 @@ struct MaterialGlass<S: Shape>: ViewModifier {
                     if let tint { shape.fill(tint) }
                 }
             }
-            .overlay(shape.stroke(Color.white.opacity(0.14), lineWidth: 0.75))
+            .overlay(shape.stroke(p.glassRim, lineWidth: 0.75))
     }
 }
 
@@ -69,14 +70,15 @@ struct GlassGroup<Content: View>: View {
 struct GlassCircleLabel: View {
     let systemName: String
     var size: CGFloat = 36
-    var foreground: Color = .white
+    var foreground: Color? = nil
+    @Environment(\.palette) private var p
 
     var body: some View {
         Image(systemName: systemName)
             .font(.system(size: size * 0.42, weight: .semibold))
-            .foregroundStyle(foreground)
+            .foregroundStyle(foreground ?? p.text)
             .frame(width: size, height: size)
-            .fluxGlass(Circle(), interactive: true, fallbackTint: Color.black.opacity(0.18))
+            .fluxGlass(Circle(), interactive: true, fallbackTint: p.glassFill)
             .contentShape(Circle())
     }
 }
@@ -84,7 +86,7 @@ struct GlassCircleLabel: View {
 struct GlassCircleButton: View {
     let systemName: String
     var size: CGFloat = 36
-    var foreground: Color = .white
+    var foreground: Color? = nil
     var action: () -> Void
 
     var body: some View {
@@ -102,7 +104,8 @@ struct GlassCircleButton: View {
 struct GlassActionButton: View {
     let icon: String
     let title: String
-    var foreground: Color = .white
+    var foreground: Color? = nil
+    @Environment(\.palette) private var p
     var action: () -> Void
 
     var body: some View {
@@ -119,11 +122,11 @@ struct GlassActionButton: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .foregroundStyle(foreground)
+            .foregroundStyle(foreground ?? p.text)
             .frame(maxWidth: .infinity)
             .frame(height: 58)
             .fluxGlass(RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true,
-                       fallbackTint: Color.black.opacity(0.16))
+                       fallbackTint: p.glassFill)
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(PressableStyle())

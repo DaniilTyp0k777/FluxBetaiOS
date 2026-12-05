@@ -1,10 +1,9 @@
 import UIKit
 
 /// Full-screen fireworks above the whole app (including the floating gift card and safe areas).
-/// A non-interactive view is added to the key window only while it plays. Emitter layers and cells
-/// are built ahead of time (`prepare`); a burst only toggles `birthRate`, in three salvos.
-/// Speeds and gravity are fractions of the screen height, so particles reach 70-100% of the height
-/// on every iPhone.
+/// A non-interactive view is added to the key window only while it plays. The emitter is built ahead
+/// of time (`prepare`); the burst only toggles `birthRate` once. Speed and gravity are fractions of
+/// the screen height, so on every iPhone the particles reach about the middle of the screen.
 @MainActor
 final class FireworksOverlay {
     static let shared = FireworksOverlay()
@@ -42,7 +41,7 @@ final class FireworksOverlay {
         return scene?.windows.first { $0.isKeyWindow } ?? scene?.windows.first
     }
 
-    /// Builds emitters for these colours (call a few seconds before `fire`).
+    /// Builds the emitter for these colours (call a moment before `fire`).
     func prepare(colors newColors: [UIColor]) {
         guard let window = keyWindow else { return }
         let size = window.bounds.size
@@ -51,30 +50,25 @@ final class FireworksOverlay {
         builtFor = size
         view.frame = window.bounds
         emitters.forEach { $0.removeFromSuperlayer() }
-        emitters = []
-        let h = size.height
-        let w = size.width
-        // Line emitter along the whole bottom edge + four fountains.
-        let line = makeEmitter(shape: .line, position: CGPoint(x: w / 2, y: h + 12),
-                               size: CGSize(width: w, height: 1), height: h, birthRate: 16, spread: .pi / 14)
-        emitters.append(line)
-        for fraction: CGFloat in [0.12, 0.38, 0.62, 0.88] {
-            emitters.append(makeEmitter(shape: .point, position: CGPoint(x: w * fraction, y: h + 12),
-                                        size: .zero, height: h, birthRate: 8, spread: .pi / 7))
-        }
-        emitters.forEach { view.layer.addSublayer($0) }
+        // One line emitter along the whole bottom edge: a single salvo across the full width.
+        let line = makeEmitter(position: CGPoint(x: size.width / 2, y: size.height + 8),
+                               size: CGSize(width: size.width, height: 1), height: size.height)
+        emitters = [line]
+        view.layer.addSublayer(line)
     }
 
-    private func makeEmitter(shape: CAEmitterLayerEmitterShape, position: CGPoint, size: CGSize, height h: CGFloat,
-                             birthRate: Float, spread: CGFloat) -> CAEmitterLayer {
+    private func makeEmitter(position: CGPoint, size: CGSize, height h: CGFloat) -> CAEmitterLayer {
         let emitter = CAEmitterLayer()
-        emitter.emitterShape = shape
+        emitter.emitterShape = .line
         emitter.emitterPosition = position
         emitter.emitterSize = size
         emitter.renderMode = .unordered
         emitter.birthRate = 0
-        let gravity = h * 1.15
-        let speed = h * 1.4 // apex = v^2 / 2g ~ 0.85 h; with the range 0.69 h ... 1.0 h
+        // Apex = v^2 / (2g). v = 1.1 h, g = 1.2 h -> apex ~ 0.5 h (middle of the screen) at ~0.9 s,
+        // with the velocity range giving 0.42 ... 0.58 h. Particles fade out over ~1.9 s.
+        let speed = h * 1.1
+        let gravity = h * 1.2
+        let perCell = Float(max(220 / max(colors.count * Self.shapes.count, 1), 4)) / 0.12
         var cells: [CAEmitterCell] = []
         for color in colors {
             for image in Self.shapes {
@@ -82,19 +76,19 @@ final class FireworksOverlay {
                 cell.contents = image
                 cell.contentsScale = 3
                 cell.color = color.cgColor
-                cell.birthRate = birthRate
-                cell.lifetime = 2.7
-                cell.lifetimeRange = 0.3
+                cell.birthRate = perCell
+                cell.lifetime = 1.9
+                cell.lifetimeRange = 0.25
                 cell.velocity = speed
-                cell.velocityRange = h * 0.14
+                cell.velocityRange = h * 0.08
                 cell.emissionLongitude = -.pi / 2
-                cell.emissionRange = spread
+                cell.emissionRange = .pi / 12
                 cell.yAcceleration = gravity
                 cell.spin = 3
                 cell.spinRange = 8
                 cell.scale = 1
                 cell.scaleRange = 0.45
-                cell.alphaSpeed = -0.3
+                cell.alphaSpeed = -0.5
                 cells.append(cell)
             }
         }
@@ -102,8 +96,16 @@ final class FireworksOverlay {
         return emitter
     }
 
-    /// Three salvos, ~0.3 s apart. The overlay is removed once the particles are gone.
-    func fire(colors newColors: [UIColor]) {
+    private var firedTokens: Set<String> = []
+    private var lastFire: Date = .distantPast
+
+    /// One salvo from the bottom edge (emission open for 0.12 s), gone within ~2.2 s.
+    /// `token` identifies the upgrade: the same token never fires twice, so re-renders or
+    /// re-opening the screen cannot replay it.
+    func fire(token: String, colors newColors: [UIColor]) {
+        guard !firedTokens.contains(token), Date().timeIntervalSince(lastFire) > 2.5 else { return }
+        firedTokens.insert(token)
+        lastFire = Date()
         prepare(colors: newColors)
         guard let window = keyWindow, !emitters.isEmpty else { return }
         removeWork?.cancel()
@@ -113,17 +115,16 @@ final class FireworksOverlay {
         }
         view.frame = window.bounds
         window.bringSubviewToFront(view)
-        for delay in [0.0, 0.3, 0.6] {
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-                guard let self else { return }
-                self.emitters.forEach { $0.birthRate = 1 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) { [weak self] in
-                    self?.emitters.forEach { $0.birthRate = 0 }
-                }
-            }
+        let now = CACurrentMediaTime()
+        emitters.forEach {
+            $0.beginTime = now
+            $0.birthRate = 1
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
+            self?.emitters.forEach { $0.birthRate = 0 }
         }
         let work = DispatchWorkItem { [weak self] in self?.view.removeFromSuperview() }
         removeWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4.0, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.4, execute: work)
     }
 }

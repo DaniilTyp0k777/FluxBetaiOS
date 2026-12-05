@@ -29,7 +29,12 @@ enum PrivacyLevel: String, CaseIterable, Identifiable {
 final class AppSettings: ObservableObject {
     private let store = UserDefaults.standard
 
-    @Published var theme: FluxTheme { didSet { store.set(theme.rawValue, forKey: "settings.theme") } }
+    @Published var appearance: AppearanceMode { didSet { store.set(appearance.rawValue, forKey: "settings.appearance") } }
+    @Published var accent: AccentChoice { didSet { store.set(accent.rawValue, forKey: "settings.accent") } }
+    @Published var wallpaper: WallpaperTheme { didSet { store.set(wallpaper.rawValue, forKey: "settings.wallpaper") } }
+    @Published var animatedWallpaper: Bool { didSet { store.set(animatedWallpaper, forKey: "settings.wallpaperMotion") } }
+    /// Archived chat IDs (kept outside the SwiftData schema so no store migration is needed).
+    @Published var archivedChats: Set<String> { didSet { store.set(Array(archivedChats), forKey: "settings.archivedChats") } }
     @Published var language: AppLanguage { didSet { store.set(language.rawValue, forKey: "settings.language") } }
     @Published var messageFontSize: Double { didSet { store.set(messageFontSize, forKey: "settings.fontSize") } }
     @Published var bubbleRadius: Double { didSet { store.set(bubbleRadius, forKey: "settings.bubbleRadius") } }
@@ -47,7 +52,15 @@ final class AppSettings: ObservableObject {
 
     init() {
         let s = UserDefaults.standard
-        theme = FluxTheme(rawValue: s.string(forKey: "settings.theme") ?? "") ?? .dark
+        // Migrate the old single "theme" value (dark / midnight / slate / light).
+        let legacy = s.string(forKey: "settings.theme")
+        appearance = AppearanceMode(rawValue: s.string(forKey: "settings.appearance") ?? "")
+            ?? (legacy == "light" ? .light : .dark)
+        accent = AccentChoice(rawValue: s.string(forKey: "settings.accent") ?? "")
+            ?? (legacy == "midnight" ? .teal : legacy == "slate" ? .green : .blue)
+        wallpaper = WallpaperTheme(rawValue: s.string(forKey: "settings.wallpaper") ?? "") ?? .classic
+        animatedWallpaper = s.object(forKey: "settings.wallpaperMotion") as? Bool ?? true
+        archivedChats = Set(s.stringArray(forKey: "settings.archivedChats") ?? [])
         language = AppLanguage(rawValue: s.string(forKey: "settings.language") ?? "") ?? .systemDefault
         messageFontSize = s.object(forKey: "settings.fontSize") as? Double ?? 14
         bubbleRadius = s.object(forKey: "settings.bubbleRadius") as? Double ?? 16
@@ -66,8 +79,28 @@ final class AppSettings: ObservableObject {
 
     func t(_ key: String) -> String { L10n.string(key, language) }
 
+    func palette(system: ColorScheme) -> Palette {
+        let dark: Bool
+        switch appearance {
+        case .system: dark = system == .dark
+        case .light: dark = false
+        case .dark: dark = true
+        }
+        return Palette(dark: dark, accent: accent, wallpaper: wallpaper)
+    }
+
+    func isArchived(_ id: UUID) -> Bool { archivedChats.contains(id.uuidString) }
+
+    func toggleArchive(_ id: UUID) {
+        let key = id.uuidString
+        if archivedChats.contains(key) { archivedChats.remove(key) } else { archivedChats.insert(key) }
+    }
+
     func resetAppearance() {
-        theme = .dark
+        appearance = .dark
+        accent = .blue
+        wallpaper = .classic
+        animatedWallpaper = true
         messageFontSize = 14
         bubbleRadius = 16
     }

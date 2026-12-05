@@ -54,7 +54,7 @@ struct GiftCardSheet: View {
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
-        .background { FireworksTrigger(vm: vm, accent: p.accent) }
+        .background { FireworksTrigger(vm: vm, token: owned.id.uuidString, accent: p.accent) }
         .animation(.spring(response: 0.5, dampingFraction: 0.88), value: compact)
         // No system hover / focus platters (they showed as blue rectangles that stayed behind when
         // the layout changed).
@@ -178,36 +178,27 @@ struct GiftCardSheet: View {
     }
 
     private func moreMenu(foreground: Color) -> some View {
-        Menu {
-            Button {
-                GiftService(context: context).togglePin(owned)
-                Haptics.selection()
-            } label: {
-                Label(settings.t(owned.isPinned ? "unpin_from_profile" : "pin_to_profile"),
-                      systemImage: owned.isPinned ? "pin.slash" : "pin")
-            }
-            Button {
-                toggleHidden()
-            } label: {
-                Label(settings.t(owned.isHidden ? "gift_show" : "gift_hide"),
-                      systemImage: owned.isHidden ? "eye" : "eye.slash")
-            }
+        GlassMenuButton(accessibilityLabel: settings.t("more")) {
+            var items = [
+                GlassMenuItem(title: settings.t(owned.isPinned ? "unpin_from_profile" : "pin_to_profile"),
+                              systemImage: owned.isPinned ? "pin.slash" : "pin") {
+                    GiftService(context: context).togglePin(owned)
+                    Haptics.selection()
+                },
+                GlassMenuItem(title: settings.t(owned.isHidden ? "gift_show" : "gift_hide"),
+                              systemImage: owned.isHidden ? "eye" : "eye.slash") { toggleHidden() },
+            ]
             if let n = owned.nftNumber {
-                Button {
-                    UIPasteboard.general.string = "\(collection.giftName) #\(n)"
+                let name = "\(collection.giftName) #\(n)"
+                items.append(GlassMenuItem(title: settings.t("gift_copy_name"), systemImage: "doc.on.doc") {
+                    UIPasteboard.general.string = name
                     Haptics.success()
-                } label: {
-                    Label(settings.t("gift_copy_name"), systemImage: "doc.on.doc")
-                }
+                })
             }
+            return items
         } label: {
             GlassCircleLabel(systemName: "ellipsis", foreground: foreground)
         }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .contentShape(.contextMenuPreview, Circle())
-        .contentShape(.hoverEffect, Circle())
         .frame(width: 36, height: 36)
         .disabled(!isMine || preparing)
     }
@@ -609,6 +600,7 @@ private struct UpgradeBanner: View {
 /// window-level fireworks when the backdrop lands and fires them when the last symbol has settled.
 private struct FireworksTrigger: View {
     let vm: GiftUpgradeViewModel
+    let token: String
     let accent: Color
 
     private func colors(_ backdrop: NFTBackdrop?) -> [UIColor] {
@@ -625,8 +617,9 @@ private struct FireworksTrigger: View {
             .onChange(of: vm.confettiBackdrop) { _, backdrop in
                 FireworksOverlay.shared.prepare(colors: colors(backdrop))
             }
-            .onChange(of: vm.confetti) { _, _ in
-                FireworksOverlay.shared.fire(colors: colors(vm.confettiBackdrop))
+            .onChange(of: vm.confetti) { _, value in
+                guard value > 0 else { return }
+                FireworksOverlay.shared.fire(token: "\(token)-\(value)", colors: colors(vm.confettiBackdrop))
             }
     }
 }

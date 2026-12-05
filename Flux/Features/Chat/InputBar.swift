@@ -12,78 +12,102 @@ struct InputBar: View {
     @EnvironmentObject private var settings: AppSettings
     @Environment(\.palette) private var p
 
+    private let size: CGFloat = 44
+
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 6) {
             if let reply = vm.replyTo {
                 replyStrip(reply)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            HStack(alignment: .bottom, spacing: 8) {
-                if recorder.isRecording {
-                    recordingRow
-                } else {
+            GlassGroup(spacing: 8) {
+                HStack(alignment: .bottom, spacing: 8) {
                     attach
-                    field
-                    icon(vm.showEmoji ? "keyboard" : "face.smiling", label: settings.t("emoji")) {
-                        if vm.showEmoji {
-                            vm.showEmoji = false
-                            focused.wrappedValue = true
+                        .opacity(recorder.isRecording ? 0 : 1)
+                        .frame(width: recorder.isRecording ? 0 : size)
+                        .allowsHitTesting(!recorder.isRecording)
+                    ZStack {
+                        if recorder.isRecording {
+                            recordingRow.transition(.opacity)
                         } else {
-                            focused.wrappedValue = false
-                            vm.showEmoji = true
+                            field.transition(.opacity)
                         }
                     }
+                    .frame(minHeight: size)
+                    .fluxGlass(RoundedRectangle(cornerRadius: size / 2, style: .continuous), fallbackTint: p.glassFill)
+                    actionButton
                 }
-                actionButton
             }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 4)
-            .frame(minHeight: 56)
         }
-        .background {
-            Color.clear
-                .fluxGlass(Rectangle(), tint: p.inputBar.opacity(0.85), fallbackTint: p.inputBar)
-                .ignoresSafeArea(edges: .bottom)
-        }
-        .overlay(alignment: .top) { Rectangle().fill(p.border).frame(height: 1) }
+        .padding(.horizontal, 10)
+        .padding(.top, 6)
+        .padding(.bottom, 6)
         .animation(settings.spring, value: vm.replyTo?.id)
         .animation(settings.spring, value: recorder.isRecording)
     }
 
     private var attach: some View {
-        Menu {
-            Button { vm.showPhotoPicker = true } label: { Label(settings.t("photo"), systemImage: "photo") }
-            Button { vm.showFileImporter = true } label: { Label(settings.t("file"), systemImage: "doc") }
-        } label: {
+        GlassMenuButton(accessibilityLabel: settings.t("attach"), items: {
+            [
+                GlassMenuItem(title: settings.t("photo"), systemImage: "photo") { vm.showPhotoPicker = true },
+                GlassMenuItem(title: settings.t("file"), systemImage: "doc") { vm.showFileImporter = true },
+            ]
+        }) {
             Image(systemName: "paperclip")
-                .font(.system(size: 21))
-                .foregroundStyle(p.muted)
-                .frame(width: Tokens.Size.inputIcon, height: Tokens.Size.inputIcon)
+                .font(.system(size: 19, weight: .medium))
+                .foregroundStyle(p.text.opacity(0.8))
+                .frame(width: size, height: size)
+                .fluxGlass(Circle(), interactive: true, fallbackTint: p.glassFill)
                 .contentShape(Circle())
         }
-        .accessibilityLabel(settings.t("attach"))
     }
 
+    /// Text field and the emoji / keyboard toggle inside one capsule.
     private var field: some View {
-        TextField("", text: $vm.draft,
-                  prompt: Text(settings.t("message_placeholder")).foregroundStyle(p.muted),
-                  axis: .vertical)
-            .font(.roboto(15, relativeTo: .body))
-            .foregroundStyle(p.text)
-            .lineLimit(1...6)
-            .focused(focused)
-            .padding(.vertical, 11)
-            .padding(.horizontal, 8)
-            .frame(minHeight: Tokens.Size.inputIcon)
-            .onTapGesture { vm.showEmoji = false }
+        HStack(alignment: .bottom, spacing: 2) {
+            TextField("", text: $vm.draft,
+                      prompt: Text(settings.t("message_placeholder")).foregroundStyle(p.muted),
+                      axis: .vertical)
+                .font(.roboto(16, relativeTo: .body))
+                .foregroundStyle(p.text)
+                .lineLimit(1...6)
+                .focused(focused)
+                .padding(.vertical, 11)
+                .padding(.leading, 16)
+                .onTapGesture { vm.showEmoji = false }
+            Button {
+                Haptics.selection()
+                if vm.showEmoji {
+                    vm.showEmoji = false
+                    focused.wrappedValue = true
+                } else {
+                    focused.wrappedValue = false
+                    vm.showEmoji = true
+                }
+            } label: {
+                Image(systemName: vm.showEmoji ? "keyboard" : "face.smiling")
+                    .font(.system(size: 20))
+                    .foregroundStyle(p.muted)
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: 40, height: size)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressableStyle())
+            .accessibilityLabel(settings.t("emoji"))
+            .padding(.trailing, 2)
+        }
     }
 
+    /// Microphone (glass) morphs into a filled accent send button while there is text.
     private var actionButton: some View {
         let sendMode = vm.hasText && !recorder.isRecording
+        let filled = sendMode || recorder.isRecording
         return Button {
             if recorder.isRecording {
                 if let result = recorder.stop(keep: true) { onVoiceDone(result.0, result.1) }
+                Haptics.medium()
             } else if sendMode {
+                Haptics.medium()
                 onSend()
             } else {
                 Haptics.medium()
@@ -93,17 +117,28 @@ struct InputBar: View {
                 }
             }
         } label: {
-            Image(systemName: recorder.isRecording ? "arrow.up" : (sendMode ? "paperplane.fill" : "mic"))
-                .font(.system(size: recorder.isRecording ? 18 : 21, weight: recorder.isRecording ? .bold : .regular))
-                .foregroundStyle(recorder.isRecording ? Color.white : (sendMode ? p.accent : p.muted))
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: Tokens.Size.inputIcon, height: Tokens.Size.inputIcon)
-                .background(recorder.isRecording ? p.accent : Color.clear, in: Circle())
-                .contentShape(Circle())
+            ZStack {
+                Circle()
+                    .fill(p.accent)
+                    .scaleEffect(filled ? 1 : 0.3)
+                    .opacity(filled ? 1 : 0)
+                Image(systemName: filled ? "arrow.up" : "mic")
+                    .font(.system(size: filled ? 18 : 20, weight: filled ? .bold : .medium))
+                    .foregroundStyle(filled ? Color.white : p.text.opacity(0.8))
+                    .contentTransition(.symbolEffect(.replace))
+                    .rotationEffect(.degrees(filled ? 0 : -8))
+            }
+            .frame(width: size, height: size)
+            .background {
+                Circle().fill(Color.clear)
+                    .fluxGlass(Circle(), interactive: true, fallbackTint: p.glassFill)
+                    .opacity(filled ? 0 : 1)
+            }
+            .contentShape(Circle())
         }
         .buttonStyle(PressableStyle())
         .accessibilityLabel(sendMode ? settings.t("send") : settings.t("voice_message"))
-        .animation(.easeOut(duration: 0.15), value: sendMode)
+        .animation(.spring(response: 0.32, dampingFraction: 0.7), value: filled)
     }
 
     private var recordingRow: some View {
@@ -113,10 +148,12 @@ struct InputBar: View {
                 Haptics.light()
             } label: {
                 Image(systemName: "trash")
-                    .font(.system(size: 19))
+                    .font(.system(size: 18))
                     .foregroundStyle(p.danger)
-                    .frame(width: Tokens.Size.inputIcon, height: Tokens.Size.inputIcon)
+                    .frame(width: 40, height: size)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(PressableStyle())
             .accessibilityLabel(settings.t("cancel"))
             Circle().fill(p.danger).frame(width: 9, height: 9)
                 .opacity(Int(recorder.elapsed * 2) % 2 == 0 ? 1 : 0.3)
@@ -127,8 +164,9 @@ struct InputBar: View {
             Text(settings.t("recording"))
                 .font(.roboto(13))
                 .foregroundStyle(p.muted)
+                .padding(.trailing, 14)
         }
-        .frame(minHeight: Tokens.Size.inputIcon)
+        .padding(.leading, 4)
     }
 
     private func replyStrip(_ reply: Message) -> some View {
@@ -148,31 +186,18 @@ struct InputBar: View {
             Spacer()
             Button { vm.replyTo = nil } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(p.muted)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 32, height: 32)
+                    .contentShape(Circle())
             }
+            .buttonStyle(PressableStyle())
             .accessibilityLabel(settings.t("cancel"))
         }
         .padding(.leading, 14)
         .padding(.trailing, 6)
-        .padding(.top, 6)
-    }
-
-    private func icon(_ name: String, label: String, action: @escaping () -> Void) -> some View {
-        Button {
-            Haptics.selection()
-            action()
-        } label: {
-            Image(systemName: name)
-                .font(.system(size: 21))
-                .foregroundStyle(p.muted)
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: Tokens.Size.inputIcon, height: Tokens.Size.inputIcon)
-                .contentShape(Circle())
-        }
-        .buttonStyle(PressableStyle())
-        .accessibilityLabel(label)
+        .padding(.vertical, 6)
+        .fluxGlass(RoundedRectangle(cornerRadius: 20, style: .continuous), fallbackTint: p.glassFill)
     }
 }
 
@@ -201,6 +226,8 @@ struct EmojiPanel: View {
             .padding(10)
         }
         .frame(height: 260)
-        .background(p.inputBar)
+        .fluxGlass(RoundedRectangle(cornerRadius: 26, style: .continuous), fallbackTint: p.glassFill)
+        .padding(.horizontal, 10)
+        .padding(.bottom, 6)
     }
 }

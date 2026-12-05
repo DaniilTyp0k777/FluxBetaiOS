@@ -7,6 +7,8 @@ struct MessageBubble: View {
     let showSender: Bool
     let fontSize: Double
     let radius: Double
+    var groupedTop: Bool = false
+    var groupedBottom: Bool = false
     var onReply: () -> Void
     var onDelete: () -> Void
     var onShare: () -> Void
@@ -16,21 +18,19 @@ struct MessageBubble: View {
     @State private var dragX: CGFloat = 0
     @State private var armed = false
 
-    private var shape: UnevenRoundedRectangle {
-        let r = CGFloat(radius)
-        let tail = Tokens.Radius.bubbleTail
-        return UnevenRoundedRectangle(
-            topLeadingRadius: r,
-            bottomLeadingRadius: isOutgoing ? r : tail,
-            bottomTrailingRadius: isOutgoing ? tail : r,
-            topTrailingRadius: r,
-            style: .continuous)
+    private var shape: BubbleShape {
+        BubbleShape(radius: CGFloat(radius), outgoing: isOutgoing, tail: !groupedBottom,
+                    groupedTop: groupedTop, groupedBottom: groupedBottom)
     }
+
+    private var textColor: Color { isOutgoing ? p.bubbleOutText : p.text }
+    private var tw: CGFloat { BubbleShape.tailWidth }
 
     var body: some View {
         HStack(spacing: 0) {
             if isOutgoing { Spacer(minLength: 44) }
             bubble
+                .contentShape(.contextMenuPreview, shape)
                 .contextMenu { menu }
             if !isOutgoing { Spacer(minLength: 44) }
         }
@@ -67,19 +67,25 @@ struct MessageBubble: View {
                             .foregroundStyle(p.accent)
                         Text(replyText)
                             .font(.roboto(12))
-                            .foregroundStyle(p.text.opacity(0.75))
+                            .foregroundStyle(textColor.opacity(0.75))
                     }
                     .lineLimit(1)
                 }
                 .padding(.vertical, 2)
+                .padding(.horizontal, 6)
+                .background(p.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             }
             content
         }
         .padding(.top, 7)
-        .padding(.horizontal, 10)
+        .padding(.leading, 10 + (isOutgoing ? 0 : tw))
+        .padding(.trailing, 10 + (isOutgoing ? tw : 0))
         .padding(.bottom, 22)
-        .frame(minWidth: 84, alignment: .leading)
-        .background(shape.fill(isOutgoing ? p.bubbleOut : p.bubbleIn))
+        .frame(minWidth: 84 + tw, alignment: .leading)
+        .background {
+            shape.fill(isOutgoing ? p.bubbleOut : p.bubbleIn)
+                .shadow(color: .black.opacity(p.isLight ? 0.08 : 0.2), radius: 1.5, y: 1)
+        }
         .overlay(alignment: .bottomTrailing) { meta }
         .accessibilityElement(children: .combine)
     }
@@ -110,7 +116,7 @@ struct MessageBubble: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(message.fileName ?? "file")
                             .font(.roboto(CGFloat(fontSize), .medium))
-                            .foregroundStyle(p.text)
+                            .foregroundStyle(textColor)
                             .lineLimit(2)
                         Text(Formatters.bytes.string(fromByteCount: Int64(message.fileSize)))
                             .font(.roboto(12))
@@ -131,7 +137,7 @@ struct MessageBubble: View {
         Text(text)
             .font(.roboto(CGFloat(fontSize), relativeTo: .body))
             .lineSpacing(CGFloat(fontSize) * 0.18)
-            .foregroundStyle(p.text)
+            .foregroundStyle(textColor)
             .padding(.trailing, 46)
             .fixedSize(horizontal: false, vertical: true)
             .textSelection(.enabled)
@@ -146,7 +152,7 @@ struct MessageBubble: View {
                 StatusTicks(status: message.status, color: p.timeOut, readColor: p.readTick)
             }
         }
-        .padding(.trailing, 9)
+        .padding(.trailing, 9 + (isOutgoing ? tw : 0))
         .padding(.bottom, 5)
         .opacity(0.9)
     }

@@ -26,14 +26,18 @@ final class ChatListViewModel: ObservableObject {
     @Published var query = ""
     @Published var folder: ChatFolder = .all
     @Published var sheet: Sheet?
+    @Published var showArchive = false
 
     var isSearching: Bool { !query.trimmed.isEmpty }
 
     /// Pinned first, then most recent. Search filters by title / last message.
-    func visibleChats(_ chats: [Chat], savedTitle: String) -> [Chat] {
+    func visibleChats(_ chats: [Chat], savedTitle: String, archived: Set<String> = []) -> [Chat] {
         let q = query.trimmed.lowercased()
         let filtered = chats.filter { chat in
-            guard folder.includes(chat) else { return false }
+            let isArchived = archived.contains(chat.id.uuidString)
+            // Search covers everything; otherwise the archive and the main list are separate.
+            if q.isEmpty && isArchived != showArchive { return false }
+            guard showArchive || folder.includes(chat) else { return false }
             guard !q.isEmpty else { return true }
             let title = chat.kind == .saved ? savedTitle : chat.title
             return title.lowercased().contains(q) || chat.lastMessageText.lowercased().contains(q)

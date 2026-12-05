@@ -41,6 +41,7 @@ struct GiftOrbitView: View {
     let avatarSize: CGFloat
     var giftSize: CGFloat = 34
     var maxSlots: Int = 8
+    var paused: Bool = false
     var onTap: (OwnedGift) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -84,7 +85,7 @@ struct GiftOrbitView: View {
         let items = Array(gifts.prefix(maxSlots))
         GeometryReader { geo in
             let c = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
-            TimelineView(.animation(minimumInterval: nil, paused: reduceMotion || items.isEmpty)) { timeline in
+            TimelineView(.animation(minimumInterval: nil, paused: reduceMotion || paused || items.isEmpty)) { timeline in
                 let t = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
                 ZStack {
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, owned in

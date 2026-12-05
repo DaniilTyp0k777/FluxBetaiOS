@@ -10,6 +10,7 @@ struct ChatView: View {
 
     @Query private var chatResults: [Chat]
     @Query private var messages: [Message]
+    @Query private var ownerChats: [Chat]
     @StateObject private var vm = ChatViewModel()
     @StateObject private var recorder = VoiceRecorder()
     @EnvironmentObject private var session: SessionStore
@@ -27,6 +28,8 @@ struct ChatView: View {
         let id = chatID
         _chatResults = Query(filter: #Predicate<Chat> { $0.id == id })
         _messages = Query(filter: #Predicate<Message> { $0.chatID == id }, sort: [SortDescriptor(\Message.createdAt)])
+        let owner = me.id
+        _ownerChats = Query(filter: #Predicate<Chat> { $0.ownerID == owner })
     }
 
     private var service: ChatService { ChatService(context: context) }
@@ -35,18 +38,20 @@ struct ChatView: View {
         if let chat = chatResults.first {
             content(chat)
         } else {
-            p.chatBackground.ignoresSafeArea()
+            ChatWallpaper(animated: false)
                 .onAppear { router.back() }
         }
     }
 
     private func content(_ chat: Chat) -> some View {
-        VStack(spacing: 0) {
+        let otherUnread = ownerChats.filter { $0.id != chat.id && $0.unread > 0 && !$0.isMuted }
+            .reduce(0) { $0 + $1.unread }
+        return messageList(chat)
+        .safeAreaInset(edge: .top, spacing: 0) {
             ChatHeaderBar(chat: chat, me: me, title: title(chat), subtitle: subtitle(chat), vm: vm,
-                          onBack: { router.back() })
-            messageList(chat)
+                          unread: otherUnread, onBack: { router.back() })
         }
-        .background(p.chatBackground.ignoresSafeArea())
+        .background { ChatWallpaper(animated: settings.animatedWallpaper && !settings.reduceAnimations) }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 if chat.kind != .channel || chat.ownerID == me.id {
@@ -61,6 +66,12 @@ struct ChatView: View {
                     EmojiPanel { emoji in vm.draft += emoji }
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
+            }
+            .background(alignment: .bottom) {
+                LinearGradient(colors: [p.chatBackground.opacity(0), p.chatBackground.opacity(0.55)],
+                               startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
             }
             .animation(settings.spring, value: vm.showEmoji)
         }
@@ -95,38 +106,49 @@ struct ChatView: View {
         let showSenders = chat.kind == .group
         return ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(spacing: 4) {
+                LazyVStack(spacing: 0) {
                     if visible.isEmpty {
                         Text(vm.isSearching ? settings.t("nothing_found")
                              : String(format: settings.t("conversation_start"), title(chat)))
-                            .font(.roboto(14))
-                            .foregroundStyle(p.muted)
+                            .font(.roboto(14, .medium))
+                            .foregroundStyle(p.text)
                             .multilineTextAlignment(.center)
-                            .padding(.top, 50)
-                            .padding(.horizontal, 24)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                            .fluxGlass(RoundedRectangle(cornerRadius: 18, style: .continuous), fallbackTint: p.glassFill)
+                            .padding(.top, 60)
+                            .padding(.horizontal, 32)
                     }
                     ForEach(items) { item in
                         switch item {
                         case .day(let date):
                             DayChip(date: date)
-                        case .message(let m):
+                        case .message(let m, let top, let bottom):
+                            let outgoing = m.senderID == me.id
                             MessageBubble(
                                 message: m,
-                                isOutgoing: m.senderID == me.id,
-                                showSender: showSenders && m.senderID != me.id,
+                                isOutgoing: outgoing,
+                                showSender: showSenders && !outgoing && !top,
                                 fontSize: settings.messageFontSize,
                                 radius: settings.bubbleRadius,
+                                groupedTop: top,
+                                groupedBottom: bottom,
                                 onReply: { reply(to: m) },
                                 onDelete: { withAnimation(settings.spring) { service.delete(m, in: chat) } },
                                 onShare: { if let url = FileExport.write(m) { vm.shareFile = SharedFile(url: url) } }
                             )
+                            .padding(.top, top ? 2 : 7)
                             .id(m.id)
-                            .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
+                            .transition(.asymmetric(
+                                insertion: .scale(scale: 0.8, anchor: outgoing ? .bottomTrailing : .bottomLeading)
+                                    .combined(with: .opacity),
+                                removal: .opacity))
                         }
                     }
                 }
-                .padding(.horizontal, 10)
+                .padding(.horizontal, 8)
                 .padding(.vertical, 8)
+                .animation(.spring(response: 0.36, dampingFraction: 0.78), value: messages.last?.id)
             }
             .defaultScrollAnchor(.bottom)
             .scrollDismissesKeyboard(.interactively)
@@ -163,13 +185,15 @@ struct ChatView: View {
     }
 }
 
-/// .chat-header with search / call / details / more actions.
+/// Floating glass header: back capsule (with the unread count of other chats), centre capsule
+/// (name + status, opens info), avatar circle (opens the chat menu). Search replaces the centre.
 private struct ChatHeaderBar: View {
     let chat: Chat
     let me: Account
     let title: String
     let subtitle: String
     @ObservedObject var vm: ChatViewModel
+    let unread: Int
     var onBack: () -> Void
 
     @EnvironmentObject private var settings: AppSettings
@@ -180,32 +204,65 @@ private struct ChatHeaderBar: View {
     @State private var confirmClear = false
 
     var body: some View {
-        HStack(spacing: 7) {
-            HeaderIconButton(systemName: "chevron.left", label: settings.t("back"), action: onBack)
-                .foregroundStyle(p.text)
-            if vm.isSearching {
-                TextField("", text: $vm.searchQuery, prompt: Text(settings.t("search")).foregroundStyle(p.muted))
-                    .font(.roboto(15))
-                    .foregroundStyle(p.text)
-                    .focused($searchFocused)
-                    .submitLabel(.search)
-                    .onAppear { searchFocused = true }
-                Button(settings.t("cancel")) {
-                    withAnimation(settings.spring) {
-                        vm.isSearching = false
-                        vm.searchQuery = ""
+        GlassGroup(spacing: 8) {
+            HStack(spacing: 8) {
+                Button {
+                    Haptics.selection()
+                    onBack()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 17, weight: .semibold))
+                        if unread > 0 {
+                            Text(unread > 99 ? "99+" : "\(unread)")
+                                .font(.roboto(14, .medium).monospacedDigit())
+                                .contentTransition(.numericText())
+                        }
                     }
+                    .foregroundStyle(p.text)
+                    .padding(.horizontal, unread > 0 ? 14 : 0)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .fluxGlass(Capsule(), interactive: true, fallbackTint: p.glassFill)
+                    .contentShape(Capsule())
                 }
-                .font(.roboto(15))
-                .foregroundStyle(p.accent)
-                .padding(.trailing, 8)
-            } else {
-                Button { vm.showInfo = true } label: {
-                    HStack(spacing: 10) {
-                        ChatAvatar(chat: chat, size: 38)
-                        VStack(alignment: .leading, spacing: 2) {
+                .buttonStyle(PressableStyle())
+                .accessibilityLabel(settings.t("back"))
+
+                if vm.isSearching {
+                    HStack(spacing: 6) {
+                        Image(systemName: "magnifyingglass").foregroundStyle(p.muted)
+                        TextField("", text: $vm.searchQuery, prompt: Text(settings.t("search")).foregroundStyle(p.muted))
+                            .font(.roboto(15))
+                            .foregroundStyle(p.text)
+                            .focused($searchFocused)
+                            .submitLabel(.search)
+                            .onAppear { searchFocused = true }
+                    }
+                    .padding(.horizontal, 14)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .fluxGlass(Capsule(), fallbackTint: p.glassFill)
+                    .transition(.opacity.combined(with: .scale(scale: 0.95)))
+
+                    Button {
+                        withAnimation(settings.spring) {
+                            vm.isSearching = false
+                            vm.searchQuery = ""
+                        }
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(p.text)
+                            .frame(width: 44, height: 44)
+                            .fluxGlass(Circle(), interactive: true, fallbackTint: p.glassFill)
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(PressableStyle())
+                    .accessibilityLabel(settings.t("cancel"))
+                } else {
+                    Button { vm.showInfo = true } label: {
+                        VStack(spacing: 1) {
                             Text(title)
-                                .font(.roboto(16, .medium, relativeTo: .headline))
+                                .font(.roboto(15, .medium, relativeTo: .headline))
                                 .foregroundStyle(p.text)
                                 .lineLimit(1)
                             if !subtitle.isEmpty {
@@ -215,51 +272,58 @@ private struct ChatHeaderBar: View {
                                     .lineLimit(1)
                             }
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 16)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .fluxGlass(Capsule(), interactive: true, fallbackTint: p.glassFill)
+                        .contentShape(Capsule())
                     }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+                    .buttonStyle(PressableStyle())
+                    .transition(.opacity.combined(with: .scale(scale: 0.95)))
 
-                HStack(spacing: 1) {
-                    HeaderIconButton(systemName: "magnifyingglass", label: settings.t("search")) {
-                        withAnimation(settings.spring) { vm.isSearching = true }
+                    GlassMenuButton(accessibilityLabel: settings.t("more"), items: menuItems) {
+                        ChatAvatar(chat: chat, size: 40)
+                            .padding(2)
+                            .fluxGlass(Circle(), interactive: true, fallbackTint: p.glassFill)
+                            .contentShape(Circle())
                     }
-                    HeaderIconButton(systemName: "phone", label: settings.t("call")) {
-                        toasts.show(settings.t("calls_unavailable"))
-                    }
-                    Menu {
-                        Button { vm.showInfo = true } label: { Label(settings.t("chat_info"), systemImage: "info.circle") }
-                        Button { ChatService(context: context).toggleMute(chat) } label: {
-                            Label(settings.t(chat.isMuted ? "unmute" : "mute"),
-                                  systemImage: chat.isMuted ? "speaker.wave.2" : "speaker.slash")
-                        }
-                        Button(role: .destructive) { confirmClear = true } label: {
-                            Label(settings.t("clear_history"), systemImage: "eraser")
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 19))
-                            .rotationEffect(.degrees(90))
-                            .frame(width: Tokens.Size.headerAction, height: Tokens.Size.headerAction)
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityLabel(settings.t("more"))
                 }
-                .foregroundStyle(p.muted)
             }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .frame(minHeight: Tokens.Size.headerHeight)
-        .background(p.surface.ignoresSafeArea(edges: .top))
-        .overlay(alignment: .bottom) { Rectangle().fill(p.border).frame(height: 1) }
+        .padding(.horizontal, 10)
+        .padding(.top, 2)
+        .padding(.bottom, 8)
+        .background {
+            LinearGradient(colors: [p.chatBackground.opacity(0.6), p.chatBackground.opacity(0)],
+                           startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea(edges: .top)
+                .allowsHitTesting(false)
+        }
+        .animation(settings.spring, value: vm.isSearching)
         .confirmationDialog(settings.t("clear_history_confirm"), isPresented: $confirmClear, titleVisibility: .visible) {
             Button(settings.t("clear_history"), role: .destructive) {
                 ChatService(context: context).clearHistory(chat)
                 Haptics.medium()
             }
         }
+    }
+
+    private func menuItems() -> [GlassMenuItem] {
+        [
+            GlassMenuItem(title: settings.t("chat_info"), systemImage: "info.circle") { vm.showInfo = true },
+            GlassMenuItem(title: settings.t("search"), systemImage: "magnifyingglass") {
+                withAnimation(settings.spring) { vm.isSearching = true }
+            },
+            GlassMenuItem(title: settings.t("call"), systemImage: "phone") {
+                toasts.show(settings.t("calls_unavailable"))
+            },
+            GlassMenuItem(title: settings.t(chat.isMuted ? "unmute" : "mute"),
+                          systemImage: chat.isMuted ? "speaker.wave.2" : "speaker.slash") {
+                ChatService(context: context).toggleMute(chat)
+            },
+            GlassMenuItem(title: settings.t("clear_history"), systemImage: "eraser", destructive: true) {
+                confirmClear = true
+            },
+        ]
     }
 }
 
@@ -275,11 +339,12 @@ private struct DayChip: View {
             : Formatters.dayHeader.string(from: date)
         Text(text)
             .font(.roboto(12, .medium, relativeTo: .caption))
-            .foregroundStyle(.white.opacity(0.9))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(Color.black.opacity(p.isLight ? 0.18 : 0.3), in: Capsule())
+            .foregroundStyle(p.text.opacity(0.85))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 5)
+            .fluxGlass(Capsule(), fallbackTint: p.glassFill)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
+            .padding(.top, 10)
+            .padding(.bottom, 4)
     }
 }

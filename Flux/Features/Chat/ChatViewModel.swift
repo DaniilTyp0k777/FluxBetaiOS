@@ -65,15 +65,23 @@ final class ChatViewModel: ObservableObject {
     }
 }
 
+/// Row in the message list. `groupedTop` / `groupedBottom`: the neighbouring message comes from the
+/// same sender within a few minutes on the same day, so the bubbles stack tightly and only the last
+/// one of a run gets a tail.
 enum ChatItem: Identifiable {
     case day(Date)
-    case message(Message)
+    case message(Message, groupedTop: Bool, groupedBottom: Bool)
 
     var id: String {
         switch self {
         case .day(let d): return "day-\(d.timeIntervalSince1970)"
-        case .message(let m): return m.id.uuidString
+        case .message(let m, _, _): return m.id.uuidString
         }
+    }
+
+    private static func sameRun(_ a: Message, _ b: Message, _ cal: Calendar) -> Bool {
+        a.senderID == b.senderID && abs(b.createdAt.timeIntervalSince(a.createdAt)) < 300
+            && cal.isDate(a.createdAt, inSameDayAs: b.createdAt)
     }
 
     static func build(_ messages: [Message]) -> [ChatItem] {
@@ -81,13 +89,15 @@ enum ChatItem: Identifiable {
         out.reserveCapacity(messages.count + 8)
         let cal = Calendar.current
         var lastDay: Date?
-        for m in messages {
+        for (i, m) in messages.enumerated() {
             let day = cal.startOfDay(for: m.createdAt)
             if day != lastDay {
                 out.append(.day(day))
                 lastDay = day
             }
-            out.append(.message(m))
+            let top = i > 0 && sameRun(messages[i - 1], m, cal)
+            let bottom = i < messages.count - 1 && sameRun(m, messages[i + 1], cal)
+            out.append(.message(m, groupedTop: top, groupedBottom: bottom))
         }
         return out
     }

@@ -23,14 +23,17 @@ struct PrivacySettings: View {
 
     private func privacyRow(_ icon: String, _ key: String, _ value: Binding<PrivacyLevel>) -> some View {
         SettingsRow(icon: icon, title: settings.t(key)) {
-            Menu {
-                Picker("", selection: value) {
-                    ForEach(PrivacyLevel.allCases) { level in
-                        Text(settings.t(level.titleKey)).tag(level)
+            GlassMenuButton(accessibilityLabel: settings.t(key)) {
+                PrivacyLevel.allCases.map { level in
+                    GlassMenuItem(title: settings.t(level.titleKey),
+                                  systemImage: level == .everybody ? "globe" : level == .contacts ? "person.2" : "lock",
+                                  checked: value.wrappedValue == level) {
+                        value.wrappedValue = level
                     }
                 }
             } label: {
                 Chevron(value: settings.t(value.wrappedValue.titleKey))
+                    .contentShape(Rectangle())
             }
         }
     }
@@ -39,73 +42,215 @@ struct PrivacySettings: View {
 struct AppearanceSettings: View {
     @EnvironmentObject private var settings: AppSettings
     @Environment(\.palette) private var p
+    @Namespace private var modeNS
+
+    private let themeAnimation = Animation.easeInOut(duration: 0.35)
 
     var body: some View {
-        SectionLabel(text: settings.t("theme"))
-        HStack(spacing: 10) {
-            ForEach(FluxTheme.allCases) { theme in
-                let pal = theme.palette
-                let active = settings.theme == theme
+        AppearancePreview()
+
+        SectionLabel(text: settings.t("appearance_mode"))
+        HStack(spacing: 4) {
+            ForEach(AppearanceMode.allCases) { mode in
+                let active = settings.appearance == mode
                 Button {
                     Haptics.selection()
-                    withAnimation(.easeInOut(duration: 0.2)) { settings.theme = theme }
+                    withAnimation(themeAnimation) { settings.appearance = mode }
                 } label: {
-                    VStack(spacing: 6) {
-                        VStack(alignment: .trailing, spacing: 4) {
-                            RoundedRectangle(cornerRadius: 6).fill(pal.bubbleIn).frame(width: 34, height: 10)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            RoundedRectangle(cornerRadius: 6).fill(pal.accent).frame(width: 30, height: 10)
-                        }
-                        .padding(8)
-                        .frame(height: 58)
-                        .background(pal.chatBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(active ? p.accent : p.border, lineWidth: active ? 2 : 1))
-                        Text(settings.t(theme.titleKey))
-                            .font(.roboto(12, active ? .medium : .regular))
-                            .foregroundStyle(active ? p.accent : p.muted)
+                    HStack(spacing: 6) {
+                        Image(systemName: mode.icon).font(.system(size: 13, weight: .semibold))
+                        Text(settings.t(mode.titleKey)).font(.roboto(14, .medium))
                     }
+                    .foregroundStyle(active ? Color.white : p.text)
+                    .frame(maxWidth: .infinity, minHeight: 38)
+                    .background {
+                        if active {
+                            Capsule().fill(p.accent).matchedGeometryEffect(id: "mode", in: modeNS)
+                        }
+                    }
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(PressableStyle())
+            }
+        }
+        .padding(4)
+        .fluxGlass(Capsule(), fallbackTint: p.glassFill)
+
+        SectionLabel(text: settings.t("accent_color"))
+        HStack(spacing: 0) {
+            ForEach(AccentChoice.allCases) { choice in
+                let active = settings.accent == choice
+                Button {
+                    Haptics.selection()
+                    withAnimation(themeAnimation) { settings.accent = choice }
+                } label: {
+                    ZStack {
+                        Circle().fill(choice.color).frame(width: 30, height: 30)
+                        Circle().stroke(choice.color, lineWidth: 2).frame(width: 38, height: 38)
+                            .opacity(active ? 1 : 0)
+                            .scaleEffect(active ? 1 : 0.7)
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(.white)
+                            .opacity(active ? 1 : 0)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Circle())
                 }
                 .buttonStyle(PressableStyle())
                 .accessibilityAddTraits(active ? .isSelected : [])
             }
         }
+        .padding(.vertical, 6)
+        .background(p.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
-        SectionLabel(text: settings.t("preview"))
-        VStack(spacing: 4) {
-            previewBubble(settings.t("preview_in"), out: false)
-            previewBubble(settings.t("preview_out"), out: true)
+        SectionLabel(text: settings.t("wallpaper"))
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                ForEach(WallpaperTheme.allCases) { theme in
+                    let active = settings.wallpaper == theme
+                    let pal = Palette(dark: !p.isLight, accent: settings.accent, wallpaper: theme)
+                    Button {
+                        Haptics.selection()
+                        withAnimation(themeAnimation) { settings.wallpaper = theme }
+                    } label: {
+                        VStack(spacing: 6) {
+                            ZStack {
+                                ChatWallpaper(animated: false)
+                                VStack(spacing: 5) {
+                                    Capsule().fill(pal.bubbleIn).frame(width: 34, height: 9)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                    Capsule().fill(pal.bubbleOut).frame(width: 30, height: 9)
+                                        .frame(maxWidth: .infinity, alignment: .trailing)
+                                }
+                                .padding(9)
+                            }
+                            .environment(\.palette, pal)
+                            .frame(width: 72, height: 96)
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .strokeBorder(active ? p.accent : p.border, lineWidth: active ? 2.5 : 1))
+                            Text(settings.t(theme.titleKey))
+                                .font(.roboto(12, active ? .medium : .regular))
+                                .foregroundStyle(active ? p.accent : p.muted)
+                        }
+                    }
+                    .buttonStyle(PressableStyle())
+                }
+            }
+            .padding(.horizontal, 2)
+            .padding(.vertical, 2)
         }
-        .padding(10)
-        .background(p.chatBackground, in: RoundedRectangle(cornerRadius: Tokens.Radius.row, style: .continuous))
+        SettingsToggleRow(icon: "wind", title: settings.t("wallpaper_motion"), isOn: $settings.animatedWallpaper)
 
-        SettingsRow(icon: "textformat.size", title: settings.t("message_font_size"), subtitle: "\(Int(settings.messageFontSize)) pt")
-        Slider(value: $settings.messageFontSize, in: 12...20, step: 1)
-            .padding(.horizontal, 6)
-        SettingsRow(icon: "app.badge", title: settings.t("bubble_radius"), subtitle: "\(Int(settings.bubbleRadius)) pt")
-        Slider(value: $settings.bubbleRadius, in: 4...24, step: 1)
-            .padding(.horizontal, 6)
-        Button(settings.t("reset")) {
-            withAnimation { settings.resetAppearance() }
+        SectionLabel(text: settings.t("message_font_size"))
+        sliderCard(value: $settings.messageFontSize, range: 12...20, small: "textformat.size.smaller",
+                   large: "textformat.size.larger", label: "\(Int(settings.messageFontSize)) pt")
+        SectionLabel(text: settings.t("bubble_radius"))
+        sliderCard(value: $settings.bubbleRadius, range: 4...24, small: "square", large: "circle",
+                   label: "\(Int(settings.bubbleRadius)) pt")
+
+        Button {
+            withAnimation(themeAnimation) { settings.resetAppearance() }
             Haptics.success()
+        } label: {
+            Text(settings.t("reset"))
+                .font(.roboto(15, .medium))
+                .foregroundStyle(p.accent)
+                .frame(maxWidth: .infinity, minHeight: 46)
+                .fluxGlass(Capsule(), interactive: true, fallbackTint: p.glassFill)
+                .contentShape(Capsule())
         }
-        .font(.roboto(14, .medium))
-        .foregroundStyle(p.accent)
-        .padding(.top, 6)
+        .buttonStyle(PressableStyle())
+        .padding(.top, 8)
     }
 
-    private func previewBubble(_ text: String, out: Bool) -> some View {
-        let r = CGFloat(settings.bubbleRadius)
-        return HStack {
-            if out { Spacer(minLength: 40) }
-            Text(text)
-                .font(.roboto(CGFloat(settings.messageFontSize)))
+    private func sliderCard(value: Binding<Double>, range: ClosedRange<Double>, small: String, large: String,
+                            label: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: small).font(.system(size: 13)).foregroundStyle(p.muted)
+            Slider(value: value, in: range, step: 1)
+                .tint(p.accent)
+                .onChange(of: value.wrappedValue) { _, _ in Haptics.selection() }
+            Image(systemName: large).font(.system(size: 17)).foregroundStyle(p.muted)
+            Text(label)
+                .font(.roboto(13, .medium).monospacedDigit())
                 .foregroundStyle(p.text)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 8)
-                .background(UnevenRoundedRectangle(topLeadingRadius: r, bottomLeadingRadius: out ? r : 4,
-                                                   bottomTrailingRadius: out ? 4 : r, topTrailingRadius: r, style: .continuous)
-                    .fill(out ? p.bubbleOut : p.bubbleIn))
+                .frame(width: 44, alignment: .trailing)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(p.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+}
+
+/// Live preview: the real wallpaper, a glass header, two bubbles and a glass input, all in the
+/// current theme, radius and text size.
+struct AppearancePreview: View {
+    @EnvironmentObject private var settings: AppSettings
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Circle().fill(p.avatarGradient).frame(width: 28, height: 28)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Flux").font(.roboto(13, .medium)).foregroundStyle(p.text)
+                    Text(settings.t("last_seen_recently")).font(.roboto(10)).foregroundStyle(p.muted)
+                }
+                Spacer()
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .fluxGlass(Capsule(), fallbackTint: p.glassFill)
+            Spacer(minLength: 4)
+            PreviewBubble(text: settings.t("preview_in"), out: false)
+            PreviewBubble(text: settings.t("preview_out"), out: true)
+            HStack(spacing: 8) {
+                Image(systemName: "paperclip").font(.system(size: 14))
+                    .frame(width: 32, height: 32)
+                    .fluxGlass(Circle(), fallbackTint: p.glassFill)
+                Text(settings.t("message_placeholder"))
+                    .font(.roboto(13)).foregroundStyle(p.muted)
+                    .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                    .padding(.horizontal, 12)
+                    .fluxGlass(Capsule(), fallbackTint: p.glassFill)
+                Image(systemName: "mic").font(.system(size: 14))
+                    .frame(width: 32, height: 32)
+                    .fluxGlass(Circle(), fallbackTint: p.glassFill)
+            }
+            .foregroundStyle(p.muted)
+        }
+        .padding(10)
+        .frame(height: 250)
+        .background { ChatWallpaper(animated: settings.animatedWallpaper && !settings.reduceAnimations) }
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(p.border.opacity(0.6), lineWidth: 1))
+    }
+}
+
+private struct PreviewBubble: View {
+    let text: String
+    let out: Bool
+    @EnvironmentObject private var settings: AppSettings
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        HStack {
+            if out { Spacer(minLength: 40) }
+            HStack(alignment: .lastTextBaseline, spacing: 6) {
+                Text(text)
+                    .font(.roboto(CGFloat(settings.messageFontSize)))
+                    .foregroundStyle(out ? p.bubbleOutText : p.text)
+                Text("12:30")
+                    .font(.roboto(10))
+                    .foregroundStyle(out ? p.timeOut : p.timeIn)
+            }
+            .padding(.horizontal, 11)
+            .padding(.vertical, 7)
+            .background(BubbleShape(radius: CGFloat(settings.bubbleRadius), outgoing: out, tail: true)
+                .fill(out ? p.bubbleOut : p.bubbleIn))
+            .shadow(color: .black.opacity(p.isLight ? 0.08 : 0.18), radius: 1.5, y: 1)
             if !out { Spacer(minLength: 40) }
         }
     }
